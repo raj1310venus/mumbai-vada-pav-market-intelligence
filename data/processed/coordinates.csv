@@ -1,0 +1,26 @@
+Vendor_ID,Business_Name,Latitude,Longitude,Role,Source_note,Source_URL
+MVP-0005,Vidarbha Vadapav,19.108479,72.852012,Used in dashboard,Source-stated; address conflict (treat as approximate),https://www.district.in/dining/mumbai/vidarbha-vada-pav-vile-parle-east
+MVP-0006,Parleshwar Vada Pav Samrat,19.1006914,72.8462686,Used in dashboard,Source-stated; address conflict (treat as approximate),https://www.district.in/dining/mumbai/parleshwar-vada-pav-samrat-vile-parle-east
+MVP-0012,Graduate Vadapav Head Outlet,18.9778316,72.8318476,Used in dashboard,Source-stated; address confirmed/refined,https://www.district.in/dining/mumbai/graduate-vadapav-head-outlet-1-byculla
+MVP-0014,CTO Vada Pav,18.9328748,72.831037,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/cto-vada-pav/459131
+MVP-0015,Mumbai Ladu Samrat,18.994657,72.836815,Used in dashboard,Source-stated; address confirmed/refined,https://wanderlog.com/place/details/3697535/mumbai-ladu-samrat
+MVP-0016,Mama Kane's Swachha Upahar Griha,19.0182659,72.8418699,Used in dashboard,Source-stated; address confirmed/refined,https://www.district.in/dining/mumbai/mama-kane-dadar-west
+MVP-0017,Shree Krishna Batatawada,19.0202608,72.8425278,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/shree-krishna-batatawada/397036
+MVP-0022,Laxman's Om Vada Pav,19.075836,72.911037,Used in dashboard,Source-stated; address confirmed/refined,https://wanderlog.com/place/details/4646630/laxmans-om-vada-pav
+MVP-0023,Vadapav Cafe (Shirke Vadapav),19.0653067,72.8753717,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/vadapav-cafe/488969
+MVP-0024,Anil Vada Pav,19.0661183,72.8950924,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/anil-vada-pav/2346946
+MVP-0025,Nandu Vada Pav,19.0568516845,72.8978956692,Used in dashboard,Source-stated; address confirmed/refined,https://www.district.in/dining/mumbai/nandu-vada-pav-chembur
+MVP-0032,Lataz Vada Pav — Sai Wadi,19.112001,72.8531126,Used in dashboard,Source-stated; address conflict (treat as approximate),https://yappe.in/maharashtra/mumbai/lataz-vada-pav/343829
+MVP-0037,Vivek Snacks Corner,19.1803331,72.8558671,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/vivek-snacks-corner/627699
+MVP-0056,Sapre' Swami Samarth Snacks Corner,19.137997,72.8602872,Used in dashboard,Source-stated; address conflict (treat as approximate),https://yappe.in/maharashtra/mumbai/sapre-swami-samarth-snacks-corner/483855
+MVP-0062,Rajmata Vadapav Center,19.1890305,72.9725445,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/thane/rajmata-vadapav-center/461861
+MVP-0063,Gajanan Vada Pav,19.189991,72.969566,Used in dashboard,Source-stated; address confirmed/refined,https://wanderlog.com/place/details/2849299/gajanan-vada-pav
+MVP-0064,Mr Vadya,19.1954725,72.9881845,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/thane/mr-vddyaa-mr-vadya/427534
+MVP-0066,Kunj Vihar Vada Pav Shop,19.187582,72.976989,Used in dashboard,Source-stated; address conflict (treat as approximate),https://wanderlog.com/place/details/2674688
+MVP-0071,Subhash Vadapav & Sweets,19.0613533,72.8341405,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/subhash-vadapav-stall/513960
+MVP-0078,Bhau Vada Pav — Bhandup West,19.1477324,72.9295732,Used in dashboard,Source-stated; address confirmed/refined,https://yappe.in/maharashtra/mumbai/bhau-vada-pav/1447335
+MVP-0015,Mumbai Ladu Samrat,18.9945470343,72.8367416561,Corroborating (second source),District listing geo metadata,https://www.district.in/dining/mumbai/mumbai-ladu-samrat-parel
+MVP-0022,Laxman's Om Vada Pav,19.0758529,72.91103,Corroborating (second source),Yappe map embed link,https://yappe.in/maharashtra/mumbai/laxman-s-om-vada-pav/282976
+MVP-0006,Parleshwar Vada Pav Samrat,19.0958004,72.84449768,Conflicting (not used),EazyDiner listing; ~1 km from District point,
+MVP-0004,Babu Vada Pav,19.100445,72.844472,Different address (not used),"Wanderlog ""Babu Vadapav"" at VS Khandekar Rd; may be a different outlet",https://wanderlog.com/place/details/2849299/gajanan-vada-pav
+MVP-0003,Shankar Vada Pav,19.057175,72.836389,Different address (not used),"Wanderlog ""Bandra King"" listing at a different address",https://wanderlog.com/place/details/4570028/shankar-vada-pav-now-bandra-king

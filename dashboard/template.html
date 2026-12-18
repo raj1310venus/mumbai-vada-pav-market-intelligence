@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mumbai Vada Pav Market Intelligence Dashboard</title><meta name="description" content="Open dashboard comparing 78 Mumbai vada pav outlets on rating, price and evidence quality, with a research queue and planning tools."></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky tab bar over a single-column report; tiles and tables first, charts beside tables on wide screens. */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --ink:#15211B; --muted:#5B6862; --line:#D8E0DB; --soft:#E8EEEA;
+  --accent:#1E7A4C; --accent-ink:#FFFFFF; --good:#2E7D4F; --warn:#A8700F; --bad:#B3362B;
+  --gA:#2E8B57; --gB:#3B7DD8; --gC:#D39A1C; --gD:#A66A5E; --note:#FFF4D6; --note-ink:#4A3A0A;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1512; --surface:#16201B; --ink:#E6EEE9; --muted:#9AAAA2; --line:#2A3A32; --soft:#1D2A24;
+  --accent:#58C48C; --accent-ink:#0B1A12; --good:#5CC48C; --warn:#E0B04A; --bad:#EE7B6E;
+  --gA:#5CC48C; --gB:#6FA6F0; --gC:#E0B04A; --gD:#D1928A; --note:#3A3114; --note-ink:#F4E3A8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1512; --surface:#16201B; --ink:#E6EEE9; --muted:#9AAAA2; --line:#2A3A32; --soft:#1D2A24;
+  --accent:#58C48C; --accent-ink:#0B1A12; --good:#5CC48C; --warn:#E0B04A; --bad:#EE7B6E;
+  --gA:#5CC48C; --gB:#6FA6F0; --gC:#E0B04A; --gD:#D1928A; --note:#3A3114; --note-ink:#F4E3A8; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:1120px;margin:0 auto}
+header{padding-block:22px 12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,4vw,34px);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:13px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding-block:6px;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+nav a{color:var(--muted);text-decoration:none;white-space:nowrap;padding:8px 12px;border-radius:6px;font-weight:500;font-size:13px}
+nav a:hover{background:var(--soft);color:var(--ink)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.caution{background:var(--note);color:var(--note-ink);padding:10px 14px;border-radius:6px;font-size:13px;margin-block:16px}
+h2{font-family:var(--f-display);font-size:19px;margin:0 0 4px;font-weight:700;text-wrap:balance}
+h3{font-family:var(--f-display);font-size:15px;margin:0 0 4px;font-weight:700}
+.sec{margin-top:28px}
+.lede{color:var(--muted);margin:0 0 12px;max-width:72ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+.tile .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile .n{font-family:var(--f-display);font-size:30px;font-weight:700;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:11px;color:var(--muted);margin-top:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-data);font-size:12px}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid transparent}
+.p-Strong,.p-A,.p-Confirmed,.p-Refined{background:color-mix(in srgb,var(--gA) 18%,transparent);color:var(--good)}
+.p-Moderate,.p-C{background:color-mix(in srgb,var(--gC) 22%,transparent);color:var(--warn)}
+.p-Thin,.p-Conflict,.p-D{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.p-B{background:color-mix(in srgb,var(--gB) 18%,transparent);color:var(--gB)}
+.p-No{background:color-mix(in srgb,var(--gC) 22%,transparent);color:var(--warn)}
+.p-Yes{background:var(--soft);color:var(--muted)}
+.cv{position:relative;height:260px}
+.cv.tall{height:420px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px}
+label{font-weight:600;font-size:13px}
+input[type=number],input[type=search],select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+input[type=number]{width:90px;font-family:var(--f-data)}
+input[type=search]{min-width:min(100%,260px)}
+button{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.ex{background:var(--soft);border-radius:6px;padding:8px 10px;margin:6px 0 10px;font-size:12px;line-height:1.5}.ex b{font-weight:600}.ex .l1{font-size:13px;margin-bottom:3px}.ex dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px}.ex dt{color:var(--muted);font-weight:600}.ex dd{margin:0}
+.ctl.in{gap:14px}.fld{display:flex;flex-direction:column;gap:3px}.fld input{width:110px}.out{font-family:var(--f-display);font-size:22px;font-weight:700}
+.muted{color:var(--muted)}.small{font-size:12px}
+.bar{height:8px;border-radius:4px;background:var(--soft);min-width:60px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px}
+.mono{font-family:var(--f-data);font-size:12px}
+a{color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:20}
+@media (prefers-reduced-motion:no-preference){.sec{animation:in .25s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Mumbai Vada Pav Dashboard</h1>
+  <p class="sub">78 outlet records from public listings and food guides · snapshot 25 Oct 2026 · prices in INR</p>
+</header>
+<nav id="nav" aria-label="Dashboard pages"></nav>
+<div class="caution">Counts show how much this research found, not market share or vendor density. Ratings come from different platforms and are never pooled. Price, rating and evidence are ranked separately, with no combined score.</div>
+<main id="main"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const D=/*DATA*/null;
+const XLSX_B64="/*XLSX*/";
+const V=D.v,R=D.r,P=D.p,C=D.c,CH=D.ch,BASE=D.base;
+const N=V.length;
+const fmtT=m=>m==null?'–':String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
+const HRS=/*HRS*/null;
+V.forEach(v=>{const h=HRS[v.Vendor_ID];v.Open_Time=h&&h.o!=null?fmtT(h.o):null;v.Close_Time=h&&h.c!=null?fmtT(h.c):null;v.Open_Minutes=h&&h.o!=null?h.o:null;v.Close_Minutes=h&&h.c!=null?h.c:null});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(n,d=0)=>n==null||n===''?'–':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pill=t=>`<span class="pill p-${esc(t)}">${esc(t)}</span>`;
+const loc=id=>{const v=V.find(x=>x.Vendor_ID===id);return v?v.Locality:''};
+const TABS=[['answers','Answers'],['overview','Market overview'],['compare','Vendor comparison'],['where','Where to open'],['break','Break-even'],['price','Price & menu'],['hours','Opening hours'],['digital','Digital & events'],['plan','Brand & digital plan'],['pair','Combos & pairing'],['geo','Geography'],['quality','Data quality & queue'],['data','Data & downloads']];
+let charts=[];let threshold=100;let filter='';let minRec=2;let compLoc='';let myPrice=30;let scope='__all';const B={price:30,ing:11,vr:2,rent:45000,staff:30000,fixed:8000,days:26,units:400,cap:60,hours:12,m:35,cp:15,cc:6,combo:40};let selPlat='__any';const MB={qty:{vp:1,chai:1,chl:1},price:{},cost:{},disc:10,guests:150,preset:'Classic combo'};let planDone={};try{planDone=JSON.parse(localStorage.getItem('vp_plan')||'{}')}catch(e){}const DL={price:35,cost:13,comm:22,fee:0},FN={enq:20,quote:60,close:25,value:10500};const EQ={guests:150,pcs:2,price:35,cost:13,staff:3,pay:900,travel:1500,hrs:3,cap:60};
+function killCharts(){charts.forEach(c=>c.destroy());charts=[]}
+function mk(id,cfg,xt,yt){const el=document.getElementById(id);if(!el||!window.Chart)return;
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line');
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:false},cfg.options||{});
+  if(xt||yt){cfg.options.scales=cfg.options.scales||{};if(xt){cfg.options.scales.x=cfg.options.scales.x||{};cfg.options.scales.x.title={display:true,text:xt}}if(yt){cfg.options.scales.y=cfg.options.scales.y||{};cfg.options.scales.y.title={display:true,text:yt}}}
+  const o=cfg.options;o.plugins=Object.assign({legend:{display:false}},o.plugins||{});
+  o.plugins.legend.labels=Object.assign({color:ink},o.plugins.legend.labels||{});
+  o.scales=o.scales||{};
+  for(const k of Object.keys(o.scales)){const s=o.scales[k];s.ticks=Object.assign({color:muted,font:{size:11}},s.ticks||{});s.grid=Object.assign({color:line},s.grid||{});if(s.title)s.title.color=muted}
+  charts.push(new Chart(el,cfg))}
+const barH=(labels,data,color,extra)=>({type:'bar',data:{labels,datasets:[{data,backgroundColor:color,borderRadius:3,maxBarThickness:22}]},options:Object.assign({indexAxis:'y',scales:{x:{beginAtZero:true},y:{ticks:{autoSkip:false}}}},extra||{})});
+const barV=(labels,data,color,extra)=>({type:'bar',data:{labels,datasets:[{data,backgroundColor:color,borderRadius:3,maxBarThickness:60}]},options:Object.assign({scales:{y:{beginAtZero:true}}},extra||{})});
+function tbl(heads,rows,numCols=[]){return `<div class="tw"><table><thead><tr>${heads.map((h,i)=>`<th class="${numCols.includes(i)?'num':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${numCols.includes(i)?'num':''}">${c==null||c===''?'<span class="muted">–</span>':c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const tile=(k,n,d)=>`<div class="tile"><div class="k">${k}</div><div class="n">${n}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
+const ex=(o)=>`<div class="ex"><div class="l1"><b>${o.what}</b></div><dl><dt>X</dt><dd>${o.x}</dd><dt>Y</dt><dd>${o.y}</dd><dt>Result</dt><dd>${o.res}</dd><dt>Decision</dt><dd>${o.dec}</dd></dl></div>`;
+const short=(s,n=34)=>s&&s.length>n?s.slice(0,n-1)+'…':s;
+
+/* derived */
+const flag=k=>sum(V.map(v=>v[k]));
+const classicA=P.filter(p=>p.Is_Classic==='Yes'&&p.Grade==='A');
+const GL={A:'Current platform-listed menu price',B:'Recent in-store price quoted by a reviewer or article (not a menu)',C:'Third-party guide or press price, 2026',D:'Historical, older than 2026'};
+
+function takeaways(){
+  const aP=classicA.map(p=>p.Price_INR);const cnt={};V.forEach(v=>cnt[v.Locality]=(cnt[v.Locality]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const big=V.filter(v=>v.Max_Review_Count>=1000&&!v.F_Price_Recent).length;const hi=V.filter(v=>v.Master_Rating>=4.5&&v.Max_Review_Count>0&&v.Max_Review_Count<100).length;
+  return [`Current platform classic vada pav prices run ₹${Math.min(...aP)}–₹${Math.max(...aP)} with a median of ₹${num(med(aP),1)} (${aP.length} outlets). This is a small sample.`,
+   `${top[0]} has the most records (${top[1]}). That reflects research coverage, not market size.`,
+   `${big} outlets have 1,000+ reviews but no recent classic price, so they are the best targets for price checks.`,
+   `${hi} outlets rate 4.5+ with under 100 reviews. They may be strong but little-known competitors worth visiting.`,
+   `${V.filter(v=>v.Status_Flag).length} records carry closure or demolition flags, and ${V.filter(v=>v.Address_Check==='Conflict').length} have conflicting addresses.`]}
+function overview(){
+  const jur=['Greater Mumbai','Thane','Navi Mumbai'].map(j=>V.filter(v=>v.Jurisdiction===j).length);
+  const vs=['Verified','Partially verified','Single-source','Conflicting','Unverified','Historical'].map(s=>[s,V.filter(v=>v.Verification===s).length]);
+  const comp=[['Address confirmed or refined',BASE.addr,flag('F_Address'),'The source workbook held address text for all 78 records; none had been checked against a listing.'],
+   ['Rating with review count',BASE.rating_count,flag('F_Rating_Count'),'Counts stay platform-specific.'],
+   ['Rating from a named platform',BASE.named,flag('F_Named_Rating'),'Ratings from an unnamed "local listing snapshot" are not counted.'],
+   ['Classic price, recent (grades A–C)',BASE.price_recent,flag('F_Price_Recent'),'Includes press and guide prices.'],
+   ['Current platform classic price (A)',BASE.price_current,flag('F_Price_Current'),'The only grade used for benchmarks.'],
+   ['Sourced coordinates',BASE.coords,flag('F_Coords'),'Only coordinates a listing states; none estimated.'],
+   ['Two or more sources',BASE.multi,flag('F_Multi_Source'),'']];
+  const tiers=['Strong','Moderate','Thin'].map(t=>[t,V.filter(v=>v.Evidence_Tier===t).length]);
+  $('#main').innerHTML=`
+  <section class="sec"><h2>What the data says</h2><div class="card"><ul style="margin:0;padding-left:18px;display:grid;gap:5px">${takeaways().map(x=>"<li>"+x+"</li>").join("")}</ul></div></section>
+  <section class="sec"><h2>Headline numbers</h2>
+   <div class="tiles">${tile('Outlet records',N)}${tile('Greater Mumbai',jur[0])}${tile('Thane + Navi Mumbai',jur[1]+jur[2])}${tile('Fully verified',vs[0][1],'none field-audited')}
+   ${tile('Address confirmed',flag('F_Address'),'of '+N)}${tile('Sourced coordinates',flag('F_Coords'),'of '+N)}${tile('Rating + review count',flag('F_Rating_Count'),'platform-specific')}${tile('Current classic price',flag('F_Price_Current'),'grade A, of '+N)}</div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Records by jurisdiction</h3>${ex({what:"Shows how many outlet records the research found in each part of the region.",x:"Jurisdiction (Greater Mumbai, Thane, Navi Mumbai)",y:"Number of outlet records found",res:`${jur[0]} of ${N} records (${Math.round(jur[0]/N*100)}%) are in Greater Mumbai`,dec:"Treat Thane and Navi Mumbai as under-researched before comparing them with Mumbai."})}<div class="cv"><canvas id="c1"></canvas></div></div>
+   <div class="card"><h3>Verification status</h3>${ex({what:"Shows how well-confirmed the records are.",x:"Number of records",y:"Verification status",res:`${vs[2][1]} records rest on a single source and none are fully verified`,dec:"Do not rely on a record for site decisions until a second source or a visit confirms it."})}<div class="cv"><canvas id="c2"></canvas></div></div>
+  </section>
+  <section class="sec"><h2>What the verification pass improved</h2><p class="lede">Before is the uploaded workbook as received. After includes address checks, coordinates, ratings and prices gathered on 25 Oct 2026.</p>
+   <div class="grid2"><div class="card">${tbl(['Data point','Before','After','Share','Change'],comp.map(c=>[esc(c[0]),num(c[1]),num(c[2]),Math.round(c[2]/N*100)+'%','+'+(c[2]-c[1])]),[1,2,3,4])}</div>
+   <div class="card"><h3>Share of records with each data point</h3>${ex({what:"Shows which kinds of evidence are common and which are scarce.",x:"Share of the 78 records (0–100%)",y:"Type of data point",res:`Ratings are common (${Math.round(flag('F_Rating_Count')/N*100)}%) but current platform prices cover only ${Math.round(flag('F_Price_Current')/N*100)}%`,dec:"Spend research effort on the thinnest bars first, usually prices and coordinates."})}<div class="cv"><canvas id="c3"></canvas></div></div></div></section>
+  <section class="sec"><h2>Evidence tiers</h2><p class="lede">Evidence is how well a record is documented, scored 0–7: address confirmed, rating with count, rating from a named platform, recent classic price, current platform price, coordinates, two or more sources. It does not measure food quality.</p>
+   <div class="tiles">${tiers.map(t=>tile(t[0],t[1],t[0]==='Strong'?'5–7 points':t[0]==='Moderate'?'3–4 points':'0–2 points')).join('')}</div></section>`;
+  mk('c1',barV(['Greater Mumbai','Thane','Navi Mumbai'],jur,css('--accent'),{plugins:{tooltip:{}}}),'Jurisdiction','Records found');
+  mk('c2',barH(vs.map(x=>x[0]),vs.map(x=>x[1]),css('--accent')),'Records','Verification status');
+  mk('c3',barH(comp.map(c=>c[0]),comp.map(c=>Math.round(c[2]/N*100)),css('--accent'),{scales:{x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}},y:{ticks:{autoSkip:false}}}}),'Share of records','Data point');
+}
+
+function visPts(){const m={};R.forEach(r=>{if(r.Rating==null||!r.Review_Count||r.Review_Count<1)return;if(!m[r.Vendor_ID]||r.Review_Count>m[r.Vendor_ID].Review_Count)m[r.Vendor_ID]=r});
+  return Object.values(m).map(r=>{const v=V.find(x=>x.Vendor_ID===r.Vendor_ID)||{};return {x:r.Review_Count,y:r.Rating,n:r.Business_Name,loc:v.Locality||'',plat:r.Platform,ver:v.Verification||''}})}
+function vis(){const vp=visPts();
+  mk('c5',{type:'scatter',data:{datasets:[{data:vp,backgroundColor:css('--accent')+'AA',borderColor:css('--accent'),pointRadius:5}]},plugins:[QLINES],
+   options:{plugins:{qlines:{x:100,y:4.5},tooltip:{callbacks:{label:c=>{const r=c.raw;return [r.n+' · '+r.loc,'rating '+r.y+' · '+num(r.x)+' reviews',r.plat+' · '+r.ver]}}}},scales:{x:{type:'logarithmic',min:1,title:{display:true,text:'Number of reviews (log scale)'}},y:{min:3,max:5.1,title:{display:true,text:'Rating'}}}}});}
+function compare(){
+  const elig=R.filter(r=>r.Rating!=null&&r.Review_Count!=null&&r.Review_Count>=threshold).sort((a,b)=>b.Rating-a.Rating||b.Review_Count-a.Review_Count).slice(0,15);
+  const vol=R.filter(r=>r.Review_Count!=null).sort((a,b)=>b.Review_Count-a.Review_Count).slice(0,15);
+  const pr=classicA.slice().sort((a,b)=>a.Price_INR-b.Price_INR);
+  const ev=V.slice().sort((a,b)=>a.Evidence_Rank-b.Evidence_Rank).slice(0,15);
+  const vp=visPts();const hid=vp.filter(p=>p.y>=4.5&&p.x<100).sort((a,b)=>b.y-a.y||a.x-b.x);
+  const nElig=R.filter(r=>r.Rating!=null&&r.Review_Count!=null&&r.Review_Count>=threshold).length;
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Rankings, kept separate</h2><p class="lede">Rating, review volume, price and evidence answer different questions, so each has its own ranking. Each rating row is one vendor on one platform. A vendor can appear twice with different platforms.</p>
+   <div class="ctl"><label for="thr">Minimum reviews for the rating ranking</label><input id="thr" type="number" min="0" step="10" value="${threshold}"><span class="muted small">${nElig} rating observations qualify</span></div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>A · Highest rated (≥ ${threshold} reviews)</h3>${ex({what:"Ranks vendors by rating, but only where enough reviews back the score.",x:"Rating (axis starts at 4.0)",y:"Vendor, one row per rating source",res:`${elig[0]?esc(elig[0].Business_Name)+' leads at '+elig[0].Rating:'No rating meets the threshold'}`,dec:"Shortlist top-rated competitors to visit; raise the minimum reviews to filter out thin scores."})}<div class="tw">${tbl(['#','Vendor','Platform','Rating','Reviews','Named?'],elig.map((r,i)=>[i+1,esc(r.Business_Name)+'<div class="muted small">'+esc(loc(r.Vendor_ID))+'</div>',esc(short(r.Platform,26)),num(r.Rating,1),num(r.Review_Count),pill(r.Platform_Named)]),[0,3,4])}</div>
+    <p class="muted small">"No" means the rating came from an unnamed local listing snapshot.</p></div>
+   <div class="card"><h3>Rating chart</h3>${ex({what:"Same ranking as the table, drawn to compare gaps between scores.",x:"Rating (4.0 to 5.0)",y:"Vendor",res:"Top scores sit within 0.3 points, so small differences are not meaningful",dec:"Do not pick a competitor on rating alone; use review counts and a visit."})}<div class="cv tall"><canvas id="c1"></canvas></div></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>B · Most reviewed</h3>${ex({what:"Ranks vendors by how many reviews their listing has, a sign of reach and footfall.",x:"Number of reviews",y:"Vendor, one row per rating source",res:`${vol[0]?esc(vol[0].Business_Name)+' has '+num(vol[0].Review_Count)+' reviews':''}`,dec:"High-volume vendors are the established competitors to study first."})}${tbl(['#','Vendor','Platform','Rating','Reviews'],vol.map((r,i)=>[i+1,esc(r.Business_Name),esc(short(r.Platform,26)),num(r.Rating,1),num(r.Review_Count)+(r.Count_Note?'+':'')]),[0,3,4])}</div>
+   <div class="card"><h3>Review volume chart</h3>${ex({what:"Shows how uneven review volume is across vendors.",x:"Number of reviews",y:"Vendor",res:"A few vendors hold most of the review activity",dec:"Benchmark against these leaders; many smaller outlets have too few reviews to compare."})}<div class="cv tall"><canvas id="c2"></canvas></div></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>C · Lowest classic price, current platform menus (grade A)</h3>${ex({what:"Ranks outlets by current platform-listed classic price.",x:"Price in rupees",y:"Outlet",res:`Cheapest is ₹${pr[0]?pr[0].Price_INR:'–'}, dearest ₹${pr.length?pr[pr.length-1].Price_INR:'–'} (${pr.length} outlets)`,dec:"Use as a rough price range to test; collect in-store prices before setting your own."})}${tbl(['#','Vendor','Observed','Price'],pr.map((p,i)=>[i+1,esc(p.Business_Name)+'<div class="muted small">'+esc(p.Jurisdiction)+'</div>',esc(p.Observed),'₹'+num(p.Price_INR)]),[0,3])}</div>
+   <div class="card"><h3>Price chart</h3>${ex({what:"Shows the spread of current classic prices.",x:"Price in rupees",y:"Outlet",res:"Delivery-platform prices cluster in the high ₹20s to mid ₹30s",dec:"Platform prices run above street prices, so use them as a ceiling, not a target."})}<div class="cv"><canvas id="c3"></canvas></div></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>D · Best documented records</h3>${ex({what:"Ranks records by how well documented they are, not by quality.",x:"Evidence points out of 7",y:"Vendor",res:`${ev.filter(v=>v.Evidence_Tier==='Strong').length} of the top 15 are strongly documented`,dec:"Trust these records for planning; treat the rest as leads to verify."})}${tbl(['#','Vendor','Points','Tier','Reviews'],ev.map((v,i)=>[i+1,esc(v.Business_Name)+'<div class="muted small">'+esc(v.Locality)+'</div>',v.Evidence_Points,pill(v.Evidence_Tier),num(v.Max_Review_Count)]),[0,2,4])}</div>
+   <div class="card"><h3>Evidence chart</h3>${ex({what:"Shows how many documentation checks each top record passes.",x:"Evidence points (0–7)",y:"Vendor",res:"Even the best records miss some checks",dec:"Fill the missing checks (price, coordinates) at these vendors first for the cheapest gain in confidence."})}<div class="cv tall"><canvas id="c4"></canvas></div></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>E · Strong ratings, limited visibility</h3>${ex({what:"Spots vendors with high ratings but few reviews, who may be little-known strong competitors.",x:"Number of reviews, log scale (more reviews to the right)",y:"Rating",res:`${hid.length} of ${vp.length} vendors sit in the top-left corner (rating 4.5+, under 100 reviews)`,dec:"Visit these in person: they may be good but under-marketed, or their rating may rest on too few reviews."})}<div class="cv tall"><canvas id="c5"></canvas></div></div>
+   <div class="card"><h3>Vendors in that corner</h3><p class="muted small">Sorted by rating. Review counts are low, so treat ratings with care.</p><div style="max-height:470px;overflow:auto">${tbl(['Vendor','Locality','Rating','Reviews','Source'],hid.map(p=>[esc(p.n),esc(p.loc),num(p.y,1),num(p.x),esc(short(p.plat,24))]),[2,3])}</div></div>
+  </section>`;
+  $('#thr').addEventListener('change',e=>{const v=parseInt(e.target.value,10);threshold=isNaN(v)||v<0?0:v;render()});
+  mk('c1',barH(elig.map(r=>short(r.Business_Name,26)),elig.map(r=>r.Rating),css('--accent'),{scales:{x:{min:4,max:5},y:{ticks:{autoSkip:false}}}}),'Rating','Vendor');
+  mk('c2',barH(vol.map(r=>short(r.Business_Name,26)),vol.map(r=>r.Review_Count),css('--gB')),'Number of reviews','Vendor');
+  mk('c3',barH(pr.map(p=>short(p.Business_Name,26)),pr.map(p=>p.Price_INR),css('--gA'),{scales:{x:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}),'Price (₹)','Outlet');
+  mk('c4',barH(ev.map(v=>short(v.Business_Name,26)),ev.map(v=>v.Evidence_Points),css('--gC'),{scales:{x:{min:0,max:7},y:{ticks:{autoSkip:false}}}}),'Evidence points','Vendor');
+  vis();
+}
+
+function price(){
+  const cl=P.filter(p=>p.Is_Classic==='Yes');
+  const aAll=classicA.map(p=>p.Price_INR),aGM=classicA.filter(p=>p.Jurisdiction==='Greater Mumbai').map(p=>p.Price_INR);
+  const gr=['A','B','C','D'].map(g=>{const x=cl.filter(p=>p.Grade===g).map(p=>p.Price_INR);return [g,x.length,x.length?sum(x)/x.length:null,x.length?Math.min(...x):null,x.length?Math.max(...x):null]});
+  const groups=['Classic','Butter','Cheese','Jain','Schezwan','Peri peri','Tandoori','Mayo','Kanda chura','Other vada pav variant','Combo / multi-piece','Other snack'];
+  const gm=groups.map(g=>{const x=P.filter(p=>p.Item_Group===g&&p.Grade==='A').map(p=>p.Price_INR);return [g,x.length,x.length?sum(x)/x.length:null,x.length?Math.min(...x):null,x.length?Math.max(...x):null]});
+  const base=gm[0][2];
+  const anyPrice=V.filter(v=>v.Price_A!=null||v.Price_B!=null||v.Price_C!=null||v.Price_D!=null).length;
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Classic vada pav price benchmark</h2><p class="lede">The benchmark uses grade A only, meaning prices on current platform menus. Other grades are shown for context and never mixed in. Samples are small, so read these as indicative.</p>
+   <div class="tiles">${tile('Grade A observations',aAll.length)}${tile('Minimum','₹'+num(Math.min(...aAll)))}${tile('Median','₹'+num(med(aAll),1))}${tile('Maximum','₹'+num(Math.max(...aAll)))}${tile('Greater Mumbai median','₹'+num(med(aGM),1),'n = '+aGM.length)}${tile('Outlets with any classic price',anyPrice,'of '+N+' ('+Math.round(anyPrice/N*100)+'%)')}</div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>All classic observations</h3><p class="muted small">Sorted by grade, then price.</p>${tbl(['Vendor','Grade','Price','Observed','Basis'],cl.map(p=>[esc(p.Business_Name)+(p.Jurisdiction.startsWith('Unlinked')?'<div class="muted small">Outlet not resolved</div>':''),pill(p.Grade),'₹'+num(p.Price_INR),esc(p.Observed),esc(p.Date_Note||p.Context)]),[2])}</div>
+   <div class="card"><h3>Price by evidence grade</h3>${ex({what:"Compares average classic prices by how reliable each price source is.",x:"Price grade (A current platform menu to D historical)",y:"Average classic price in rupees",res:`Grade A averages ₹${num(gr[0][2],1)}; grade C averages ₹${num(gr[2][2],1)} and grade D ₹${num(gr[3][2],1)}`,dec:"Older and press prices are lower, so using them would understate today's price level; benchmark on grade A only."})}<div class="cv"><canvas id="c1"></canvas></div>
+    ${tbl(['Grade','Meaning','n','Avg'],gr.map(g=>[pill(g[0]),esc(GL[g[0]]),g[1],g[2]==null?null:'₹'+num(g[2],1)]),[2,3])}</div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>Menu comparison, grade A</h3><p class="muted small">Different vendors, so the premium over classic is only a guide.</p>${tbl(['Item group','n','Avg','Min','Max','vs classic'],gm.filter(g=>g[1]>0).map(g=>[esc(g[0]),g[1],'₹'+num(g[2],1),'₹'+num(g[3]),'₹'+num(g[4]),g[0]==='Classic'?'–':(g[2]-base>=0?'+':'')+num(g[2]-base,1)]),[1,2,3,4,5])}</div>
+   <div class="card"><h3>Average price by item group</h3>${ex({what:"Shows how much more variants cost than the classic.",x:"Average price in rupees (grade A)",y:"Item group",res:`${gm[1][1]?'Butter averages ₹'+num(gm[1][2],0)+' vs ₹'+num(base,0)+' for classic':'Variant prices are listed in the table'}`,dec:"Variants carry a clear premium on platforms; confirm portion size and ingredients before copying it."})}<div class="cv tall"><canvas id="c2"></canvas></div></div>
+  </section>
+  <section class="sec"><div class="card"><h3>Where classic prices cluster</h3>${ex({what:"Counts classic price observations in ₹5 bands, coloured by how reliable the source is.",x:"Classic price band in rupees",y:"Number of price observations",res:`The most common band is ${(()=>{const b=[10,15,20,25,30,35,40];let best=0,bi=0;b.forEach((x,i)=>{const n=cl.filter(p=>p.Grade!=='D'&&p.Price_INR>=x&&(i===b.length-1||p.Price_INR<b[i+1])).length;if(n>best){best=n;bi=i}});return '₹'+b[bi]+(bi<b.length-1?'–'+(b[bi+1]-1):'+')})()} (grades A–C)`,dec:"Set your test price inside or just above the busiest band unless you can justify a premium."})}<div class="cv"><canvas id="c3"></canvas></div></div></section>`;
+  mk('c1',barV(gr.map(g=>'Grade '+g[0]),gr.map(g=>g[2]==null?0:+g[2].toFixed(1)),[css('--gA'),css('--gB'),css('--gC'),css('--gD')],{scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v}}}}),'Price grade','Average price (₹)');
+  const g2=gm.filter(g=>g[1]>0);
+  mk('c2',barH(g2.map(g=>g[0]),g2.map(g=>+g[2].toFixed(1)),css('--accent'),{scales:{x:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}),'Average price (₹)','Item group');
+  const bins=[10,15,20,25,30,35,40];const bl=bins.map((b,i)=>'₹'+b+(i<bins.length-1?'–'+(bins[i+1]-1):'+'));const cnt=g=>bins.map((b,i)=>cl.filter(p=>p.Grade===g&&p.Price_INR>=b&&(i===bins.length-1||p.Price_INR<bins[i+1])).length);
+  mk('c3',{type:'bar',data:{labels:bl,datasets:['A','B','C'].map(g=>({label:'Grade '+g,data:cnt(g),backgroundColor:css('--g'+g),borderRadius:3}))},options:{plugins:{legend:{display:true}},scales:{x:{stacked:true},y:{stacked:true,ticks:{precision:0},beginAtZero:true}}}},'Classic price band (₹)','Number of observations');
+}
+
+function geo(){
+  const by=(key,vals)=>vals.map(x=>{const s=V.filter(v=>v[key]===x);return [x,s.length,s.filter(v=>v.F_Rating_Count).length,s.filter(v=>v.F_Price_Recent).length,s.filter(v=>v.F_Coords).length,(()=>{const r=s.map(v=>v.Master_Rating).filter(x=>x!=null);return r.length?sum(r)/r.length:null})(),s.filter(v=>v.Address_Check==='Conflict').length]});
+  const hd=['Name','Records','With rating','Classic price (A–C)','Sourced coords','Avg listed rating','Address conflicts'];
+  const row=r=>[esc(r[0]),r[1],r[2],r[3],r[4],r[5]==null?null:num(r[5],2),r[6]];
+  const J=by('Jurisdiction',['Greater Mumbai','Thane','Navi Mumbai']),K=by('Corridor',['Western','Central','Harbour','Interchange / multiple']);
+  const cnt={};V.forEach(v=>cnt[v.Locality]=(cnt[v.Locality]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20).map(x=>x[0]);
+  const L=by('Locality',top);
+  const pts=V.filter(v=>v.F_Coords);const ap=pts.filter(v=>!/confirmed/.test(v.Coord_Quality));
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Where the research found vendors</h2><p class="lede">A locality with few records may be under-researched or poorly indexed online. Zero means nothing was found, not that no vendors exist. Average rating mixes platforms and is for orientation only.</p>
+   <div class="grid2"><div class="card"><h3>By jurisdiction</h3>${tbl(hd,J.map(row),[1,2,3,4,5,6])}<h3 style="margin-top:14px">By rail corridor</h3><p class="muted small">As recorded in the source workbook; approximate.</p>${tbl(hd,K.map(row),[1,2,3,4,5,6])}</div>
+   <div class="card"><h3>Records by locality, top 20</h3>${ex({what:"Shows where the research found the most outlets.",x:"Number of records found",y:"Locality",res:`${top[0]} leads with ${cnt[top[0]]}; ${N-sum(L.map(l=>l[1]))} records sit in ${Object.keys(cnt).length-20} other localities`,dec:"Counts reflect research coverage, not market share; use them to decide where to look next, not where to open."})}<div class="cv tall"><canvas id="c1"></canvas></div></div></div></section>
+  <section class="sec"><h2>Locality detail</h2><div class="card">${tbl(hd,L.map(row),[1,2,3,4,5,6])}</div></section>
+  <section class="sec grid2"><div class="card"><h3>Outlets with sourced coordinates (${pts.length})</h3>${ex({what:"Places each outlet that has sourced coordinates by longitude and latitude.",x:"Longitude (further east to the right)",y:"Latitude (further north upward)",res:`${pts.length} of ${N} outlets have coordinates; ${ap.length} are approximate (open ring) because the listing address conflicts`,dec:"Use clusters to plan site visits on one route; most outlets still need coordinates."})}<div class="cv tall"><canvas id="c2"></canvas></div></div>
+   <div class="card"><h3>Coordinate list</h3><div style="max-height:460px;overflow:auto">${tbl(['Vendor','Lat','Lon','Fit'],pts.map(v=>[esc(v.Business_Name)+'<div class="muted small">'+esc(v.Locality)+'</div>','<span class="mono">'+v.Lat.toFixed(5)+'</span>','<span class="mono">'+v.Lon.toFixed(5)+'</span>',/confirmed/.test(v.Coord_Quality)?pill('Confirmed'):pill('Conflict')]))}</div></div></section>`;
+  mk('c1',barH(L.map(l=>l[0]),L.map(l=>l[1]),css('--accent'),{scales:{x:{beginAtZero:true,ticks:{precision:0}},y:{ticks:{autoSkip:false}}}}),'Records found','Locality');
+  const ok=pts.filter(v=>/confirmed/.test(v.Coord_Quality));
+  mk('c2',{type:'scatter',data:{datasets:[{label:'Address confirmed',data:ok.map(v=>({x:v.Lon,y:v.Lat,n:v.Business_Name})),backgroundColor:css('--accent'),pointRadius:6},{label:'Approximate',data:ap.map(v=>({x:v.Lon,y:v.Lat,n:v.Business_Name})),backgroundColor:'transparent',borderColor:css('--bad'),borderWidth:2,pointRadius:6}]},
+    options:{plugins:{legend:{display:true},tooltip:{callbacks:{label:c=>c.raw.n+' ('+c.raw.y.toFixed(4)+', '+c.raw.x.toFixed(4)+')'}}},scales:{x:{min:72.78,max:73.02,title:{display:true,text:'Longitude'}},y:{min:18.9,max:19.25,title:{display:true,text:'Latitude'}}}}});
+}
+
+function quality(){
+  const fc=[['Address text present',V.filter(v=>v.Address_Master).length],['Address confirmed or refined',flag('F_Address')],['Address conflicts',V.filter(v=>v.Address_Check==='Conflict').length],['Sourced coordinates',flag('F_Coords')],['Rating with review count',flag('F_Rating_Count')],['Rating from a named platform',flag('F_Named_Rating')],['Recent classic price (A–C)',flag('F_Price_Recent')],['Current platform classic price (A)',flag('F_Price_Current')],['Public phone listed',V.filter(v=>v.Phone).length],['Opening hours listed',V.filter(v=>v.Hours).length],['Status flag raised',V.filter(v=>v.Status_Flag).length]];
+  const gaps=[['No recent classic price',V.filter(v=>!v.F_Price_Recent).length],['No sourced coordinates',V.filter(v=>!v.F_Coords).length],['Address not confirmed',V.filter(v=>!v.F_Address).length],['Address conflict',V.filter(v=>v.Address_Check==='Conflict').length],['Status flag raised',V.filter(v=>v.Status_Flag).length],['≥100 reviews, no recent price',V.filter(v=>v.Max_Review_Count>=100&&!v.F_Price_Recent).length]];
+  const cf=V.filter(v=>v.Address_Check==='Conflict'),sf=V.filter(v=>v.Status_Flag);
+  const q=V.slice().sort((a,b)=>a.Queue_Rank-b.Queue_Rank).slice(0,25);
+  $('#main').innerHTML=`
+  <section class="sec grid2">
+   <div class="card"><h2>Field completeness</h2>${tbl(['Field','Records','Share'],fc.map(f=>[esc(f[0]),f[1],`<div class="bar"><i style="width:${Math.round(f[1]/N*100)}%"></i></div><span class="mono small">${Math.round(f[1]/N*100)}%</span>`]),[1])}</div>
+   <div class="card"><h2>Why records are queued</h2>${ex({what:"Counts how many records have each kind of data gap.",x:"Number of records",y:"Type of gap",res:`${gaps[0][1]} of ${N} records have no recent classic price`,dec:"Fix the biggest bars first; the queue below shows which vendors to start with."})}<div class="cv"><canvas id="c1"></canvas></div></div></section>
+  <section class="sec grid2">
+   <div class="card"><h2>Address conflicts</h2><p class="muted small">Sources disagree. Both versions are kept in the data.</p>${tbl(['Vendor','In source workbook','Listing says'],cf.map(v=>[esc(v.Business_Name)+'<div class="muted small">'+esc(v.Locality)+'</div>','<span class="small">'+esc(v.Address_Master)+'</span>','<span class="small">'+esc(v.Address_Alternative)+'</span>']))}</div>
+   <div class="card"><h2>Status flags</h2><p class="muted small">Confirm before any field visit.</p>${tbl(['Vendor','Flag'],sf.map(v=>[esc(v.Business_Name)+'<div class="muted small">'+esc(v.Locality)+'</div>','<span class="small">'+esc(v.Status_Flag)+'</span>']))}</div></section>
+  <section class="sec"><h2>Research queue, top 25</h2><p class="lede">Priority points: +3 no recent classic price, +3 address conflict, +3 status flag, +1 no coordinates, +1 address unconfirmed, +3 for 1,000+ reviews or +2 for 100+. Ties go to the vendor with more reviews. The queue orders verification work and says nothing about quality.</p>
+   <div class="card">${tbl(['#','Vendor','Locality','Score','Reviews','Next action','Evidence'],q.map((v,i)=>[i+1,esc(v.Business_Name),esc(v.Locality),v.Queue_Score,num(v.Max_Review_Count),'<span class="small">'+esc(v.Next_Action)+'</span>',pill(v.Evidence_Tier)]),[0,3,4])}</div></section>`;
+  mk('c1',barH(gaps.map(g=>g[0]),gaps.map(g=>g[1]),css('--gC'),{scales:{x:{beginAtZero:true},y:{ticks:{autoSkip:false}}}}),'Records','Type of gap');
+}
+
+
+function locAgg(){const by={};V.forEach(v=>{(by[v.Locality]=by[v.Locality]||[]).push(v)});
+  return Object.entries(by).map(([l,a])=>{const pr=a.filter(v=>v.Best_Price!=null&&v.Best_Price_Grade!=='D').map(v=>v.Best_Price);const rt=a.map(v=>v.Master_Rating).filter(x=>x!=null);
+   return {l,n:a.length,ev:sum(a.map(v=>v.Evidence_Points))/a.length,pn:pr.length,pm:med(pr),rt:rt.length?sum(rt)/rt.length:null,rev:sum(a.map(v=>v.Max_Review_Count||0)),jur:a[0].Jurisdiction}})}
+const stepOf=x=>x.n<=2&&x.ev<2.5?['Thin research: field-check first','D']:x.pn===0?['Competitors known, prices missing','C']:x.n>=4?['Crowded in records: study competitors','B']:['Candidate for a site visit','A'];
+function corr(a,b){const n=a.length;if(n<3)return null;const ma=sum(a)/n,mb=sum(b)/n;let s=0,x=0,y=0;for(let i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);x+=(a[i]-ma)**2;y+=(b[i]-mb)**2}return x&&y?s/Math.sqrt(x*y):null}
+function siteSheet(){const L=locAgg().filter(x=>x.n>=2).sort((a,b)=>b.n-a.n||b.ev-a.ev).slice(0,25);
+  const h=['Locality','Records in research','Avg evidence points','Median classic price recorded','Visit date','Nearest station / college / office','Walkers per 10 min, morning','Walkers per 10 min, lunch','Walkers per 10 min, evening','Vada pav sellers within 300 m','Longest queue seen','Shop rent quote per month (Rs)','Shop size (sq ft)','Competitor classic price seen','Notes'];
+  const e=x=>{x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  return [h.join(',')].concat(L.map(x=>[x.l,x.n,x.ev.toFixed(1),x.pm==null?'':x.pm,'','','','','','','','','','',''].map(e).join(','))).join('\n')}
+function answers(){
+  const A=locAgg();const elig=A.filter(x=>x.n>=2);
+  const short8=elig.filter(x=>['A','B'].includes(stepOf(x)[1])).sort((a,b)=>b.ev-a.ev||b.n-a.n).slice(0,8);
+  const one=A.filter(x=>x.n===1).length;const hist=[1,2,3,4].map(k=>A.filter(x=>k<4?x.n===k:x.n>=4).length);
+  const withP=A.filter(x=>x.pn>0&&x.pm!=null).sort((a,b)=>b.pm-a.pm);const hiP=withP.slice(0,5),loP=withP.slice(-5).reverse();
+  const strong=V.filter(v=>v.Master_Rating>=4&&v.Max_Review_Count>0).sort((a,b)=>b.Max_Review_Count-a.Max_Review_Count).slice(0,8);
+  const hid=visPts().filter(p=>p.y>=4.5&&p.x<100).length;
+  const px=[],py=[];V.forEach(v=>{if(v.Best_Price==null||v.Best_Price_Grade==='D')return;const rs=R.filter(r=>r.Vendor_ID===v.Vendor_ID&&r.Rating!=null&&r.Review_Count!=null).sort((a,b)=>b.Review_Count-a.Review_Count);if(rs.length){px.push(v.Best_Price);py.push(rs[0].Rating)}});
+  const r=corr(px,py);const rTxt=r==null?'too few points':(Math.abs(r)<0.3?'no clear link':r>0?'a weak-to-moderate link: dearer vendors tend to be rated higher':'dearer vendors tend to be rated lower');
+  const mg=['Classic','Butter','Cheese','Jain','Schezwan','Peri peri','Tandoori','Mayo','Kanda chura','Other vada pav variant','Combo / multi-piece','Other snack'];
+  const M=mg.map(g=>{const rows=P.filter(p=>p.Item_Group===g&&p.Grade!=='D'&&p.Vendor_ID);return [g,new Set(rows.map(p=>p.Vendor_ID)).size,med(rows.map(p=>p.Price_INR)),rows.length]}).filter(m=>m[1]>0).sort((a,b)=>b[1]-a[1]);
+  const clM=med(P.filter(p=>p.Item_Group==='Classic'&&p.Grade==='A').map(p=>p.Price_INR));
+  const pm=mg.slice(1).map(g=>{const x=P.filter(p=>p.Item_Group===g&&p.Grade==='A').map(p=>p.Price_INR);return [g,x.length,x.length?med(x):null]}).filter(g=>g[1]>0&&clM);
+  const aP=classicA.map(p=>p.Price_INR);const nConf=V.filter(v=>v.Address_Check==='Conflict').length,nFlag=V.filter(v=>v.Status_Flag).length,nSingle=V.filter(v=>v.Verification==='Single-source').length;
+  const lv=(txt,g)=>st(txt,g);
+  const qc=(q,v,g,body)=>`<div class="card"><div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start"><h3>${q}</h3>${lv(v,g)}</div>${body}</div>`;
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Your questions, answered with the data we have</h2><p class="lede">Each card answers one of your questions in plain words, says how sure we can be, and points to the detailed tab. <b>Green</b> = answered, <b>amber</b> = partly answered, <b>red</b> = needs your own field visits.</p>
+   <div class="tiles">${tile('Typical classic price','₹'+num(med(aP),0),aP.length+' current menu prices')}${tile('Localities in the data',A.length,one+' have only 1 record')}${tile('Worth a site visit',short8.length,'from the shortlist below')}${tile('Strong ratings, few reviews',hid,'rated 4.5+, under 100 reviews')}${tile('Typical opening time',fmtT(hourStats().median),'median of '+hourStats().n+' vendors')}</div></section>
+
+  <section class="sec"><h2>1 · Where should I open?</h2><div class="grid2">
+   ${qc('Which localities should I visit first?','Partly','C',`<p class="small">Localities with 2+ records, good documentation and prices on record. Footfall and rent are not known, so visit before deciding.</p>${tbl(['Locality','Records','Evidence','Median ₹','Next step'],short8.map(x=>[esc(x.l),x.n,num(x.ev,1),x.pm==null?null:num(x.pm,0),'<span class="small">'+esc(stepOf(x)[0])+'</span>']),[1,2,3])}<p class="small muted"><a href="#where">Full shortlist and charts →</a></p>`)}
+   ${qc('Which areas have few competitors?','Partly','C',`${ex({what:"Counts how many localities have 1, 2, 3 or 4+ outlet records.",x:"Outlet records found in a locality",y:"Number of localities",res:`${one} of ${A.length} localities have only 1 record`,dec:"A locality with few records is probably under-researched, not empty. Walk it before calling it a gap."})}<div class="cv" style="height:200px"><canvas id="a1"></canvas></div>`)}
+   ${qc('Which customer groups should I target?','Needs field visits','D',`<p class="small">Students, office workers, commuters, shoppers and residents each buy at different times. The data cannot tell which group a locality has; you need to watch the street.</p>${tbl(['Group','Look for','Best time to count'],[['Commuters','Railway station exits, bus stops','7–10 am, 6–9 pm'],['Office workers','Office blocks within 300 m','12–2 pm'],['Students','College gates, coaching classes','11 am–1 pm, 4–6 pm'],['Shoppers','Markets, malls','4–9 pm'],['Residents','Housing societies, school pickup','4–7 pm']])}<p class="small"><a id="dsite" href="#answers">Download a site-visit sheet (CSV) →</a> <span class="muted" id="dmsg"></span></p>`)}
+   ${qc('Open reference data on station crowds','Context only','B',`<p class="small">Railway stations are the strongest open clue to street demand. Two public figures, <b>not comparable</b> (different years and definitions):</p>${tbl(['Station','Daily figure','What it means','Source'],[['Andheri','256,561','Average passengers starting a journey per day, 2016–17','<a href="https://en.wikipedia.org/wiki/Andheri_railway_station" target="_blank" rel="noopener">Wikipedia</a>'],['Ghatkopar','about 465,000','Commuters using the station daily, 2014','<a href="https://en.wikipedia.org/wiki/Ghatkopar_railway_station" target="_blank" rel="noopener">Wikipedia</a>']],[1])}<p class="small muted">Station-by-station counts, ward populations and rents were not reachable from here in a consistent form, so they are not guessed. Add them from the site-visit sheet.</p>`)}
+  </div></section>
+
+  <section class="sec"><h2>2 · How do I compete?</h2><div class="grid2">
+   ${qc('Who are the strongest competitors?','Answered','A',`<p class="small">Rated 4.0+ and most reviewed. Ratings come from different platforms and are not pooled.</p>${tbl(['Vendor','Locality','Rating','Reviews'],strong.map(v=>[esc(short(v.Business_Name,28)),esc(v.Locality),num(v.Master_Rating,1),num(v.Max_Review_Count)]),[2,3])}<p class="small muted"><a href="#compare">All vendors →</a></p>`)}
+   ${qc('Where are prices highest and lowest?','Partly','C',`<p class="small">Median classic price by locality, grades A–C. Most localities rest on one outlet.</p><div class="grid2"><div><b class="small">Highest</b>${tbl(['Locality','₹'],hiP.map(x=>[esc(short(x.l,20)),num(x.pm,0)]),[1])}</div><div><b class="small">Lowest</b>${tbl(['Locality','₹'],loP.map(x=>[esc(short(x.l,20)),num(x.pm,0)]),[1])}</div></div>`)}
+   ${qc('Are highly rated vendors also expensive?','Partly','C',`<p>Across ${px.length} vendors with both a price and a rating there is <b>${rTxt}</b>${r==null?'':' (correlation '+num(r,2)+')'}.</p><p class="small muted">Ratings do not prove food quality. <a href="#where">See the price vs rating chart →</a></p>`)}
+   ${qc('Who has strong ratings but little visibility?','Answered','A',`<p><b>${hid}</b> vendors are rated 4.5+ with under 100 reviews. They may be hidden strong competitors or ratings that rest on a few reviews.</p><p class="small muted"><a href="#compare">See the chart and list →</a></p>`)}
+   ${qc('Which competitors have uncertain information?','Answered','A',`${tbl(['Issue','Records'],[['Address conflicts between sources',nConf],['Closure or demolition flag',nFlag],['Only one source',nSingle]],[1])}<p class="small muted">Uncertain does not mean weak. These are research targets. <a href="#quality">Research queue →</a></p>`)}
+   ${qc('When do competitors open?','Answered','A',`<p>Average opening time is <b>${fmtT(hourStats().mean)}</b> and the median is <b>${fmtT(hourStats().median)}</b>, across ${hourStats().n} vendors with listed hours. ${hourStats().morning} open before 10:00 and ${hourStats().eve} open after 15:00.</p><p class="small muted">Based on online listings; ${N-hourStats().n} vendors have no hours. <a href="#hours">Opening hours analysis →</a></p>`)}
+   ${qc('How many are reachable online?','Partly','C',`<p>Only <b>${digitalStats().web}</b> of ${N} outlet records have an official website on file, and none have an Instagram or Facebook page recorded. That is a research gap, not proof they have none.</p><p class="small muted"><a href="#digital">Digital presence and events →</a></p><p class="small muted"><a href="#plan">Step-by-step brand and digital plan →</a></p>`)}
+  </div></section>
+
+  <section class="sec"><h2>3 · What should I sell?</h2><div class="grid2">
+   ${qc('Basic vada pav or a wider menu?','Partly','C',`${ex({what:"Shows how many vendors list each item, a measure of how common it is on menus.",x:"Number of vendors listing the item",y:"Item group",res:M.length?`${esc(M[0][0])} is listed by ${M[0][1]} vendors, the most of any item`:'',dec:"Start with the common items and add one or two variants once customers ask. Listing frequency is not demand."})}<div class="cv" style="height:300px"><canvas id="a2"></canvas></div>`)}
+   ${qc('Which items can carry a higher price?','Partly','C',`${ex({what:"Compares median current menu prices of variants with the classic.",x:"Median price in rupees (grade A)",y:"Item group",res:pm.length&&clM?`Classic median is ₹${num(clM,0)}; variants range from ₹${num(Math.min(...pm.map(g=>g[2])),0)} to ₹${num(Math.max(...pm.map(g=>g[2])),0)}`:'Few variant prices on record',dec:"Check size and ingredients before copying a premium; many variants are bigger or heavier."})}<div class="cv" style="height:300px"><canvas id="a3"></canvas></div>`)}
+   ${qc('Can chutney, spice or freshness set me apart?','Needs field visits','D',`<p class="small">The data cannot say which flavours customers like. Taste-test 2–3 recipes with 20 or more people near your shortlisted sites and record which they pick.</p>`)}
+   ${qc('Should I add chai or other snacks?','Partly','C',`<p>${P.filter(p=>p.Item_Group==='Other snack'&&p.Grade!=='D').length} snack and ${P.filter(p=>p.Item_Group==='Combo / multi-piece'&&p.Grade!=='D').length} combo prices are on record. Use the combo test on the <a href="#break">Break-even tab</a> with your own costs. <a href="#pair">See which items pair best →</a></p>`)}
+  </div></section>
+
+  <section class="sec"><h2>4 · What price should I charge?</h2><div class="grid2">
+   ${qc('Typical price in my target locality, and where should mine sit?','Partly','C',`<p>City-wide, current menu prices run ₹${num(Math.min(...aP),0)}–₹${num(Math.max(...aP),0)} with a median of ₹${num(med(aP),0)}. Enter a price and pick a locality to see where it falls.</p><p class="small"><a href="#where">Open the price position test →</a></p>`)}
+   ${qc('What price gives my target margin, and what if costs rise?','Tool ready','B',`<p>Enter your own costs and margin; the tab shows the price needed and a table of cost increases.</p><p class="small"><a href="#break">Open Break-even →</a></p>`)}
+   ${qc('Will a combo raise the average bill?','Tool ready','B',`<p>The Break-even tab compares profit per customer with and without a combo.</p>`)}
+   ${qc('How price-sensitive are customers?','Needs field visits','D',`<p class="small">Only a test can show this: sell at two prices on different days and compare how many people buy.</p>`)}
+  </div></section>
+
+  <section class="sec"><h2>5 · Before I invest</h2><div class="card"><div class="tw">${tbl(['Check','Why it matters','Status'],[['Daily break-even sales','Shows if the site can ever pay for itself','Tool on Break-even tab'],['Footfall at peak times','Demand is not in the data','Needs field visits'],['Rent quotes for 3 sites','Biggest fixed cost','Needs field visits'],['Food licence and local permissions','Required to operate; check with the food safety authority and BMC','Needs your action'],['Supplier prices for potatoes, besan, oil, pav','Drives ingredient cost','Needs your quotes'],['Competitor prices on site','Many online prices are delivery prices','Site-visit sheet']].map(r=>[r[0],'<span class="small">'+esc(r[1])+'</span>',st(r[2],r[2].startsWith('Tool')?'B':'D')]))}</div></div></section>`;
+  $('#dsite').addEventListener('click',e=>{e.preventDefault();save('Vada_Pav_Site_Visit_Sheet.csv',()=>siteSheet())});
+  mk('a1',barV(['1','2','3','4 or more'],hist,css('--gB')),'Records per locality','Localities');
+  mk('a2',barH(M.map(m=>m[0]),M.map(m=>m[1]),css('--accent')),'Vendors listing the item','Item');
+  mk('a3',barH(pm.map(g=>g[0]),pm.map(g=>g[2]),css('--gC'),{scales:{x:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}),'Median price (₹)','Item');
+}
+
+
+function hourStats(){const a=V.filter(v=>v.Open_Minutes!=null);const o=a.map(v=>v.Open_Minutes);const c=a.filter(v=>v.Close_Minutes!=null).map(v=>v.Close_Minutes);
+  const sp=a.map(v=>HRS[v.Vendor_ID]).filter(h=>h.s&&h.s.length).map(h=>sum(h.s.map(x=>x[1]-x[0])));
+  return {n:a.length,mean:o.length?sum(o)/o.length:null,median:med(o),min:Math.min(...o),max:Math.max(...o),cmean:c.length?sum(c)/c.length:null,cmed:med(c),spanMed:med(sp),
+   morning:o.filter(x=>x<600).length,mid:o.filter(x=>x>=600&&x<900).length,eve:o.filter(x=>x>=900).length,early:o.filter(x=>x<480).length,a}}
+function hoursView(){
+  const S=hourStats(),a=S.a;
+  const hb=[];for(let h=5;h<=18;h++)hb.push(h);
+  const hc=hb.map(h=>a.filter(v=>Math.floor(v.Open_Minutes/60)===h).length);
+  const cov=[];for(let h=5;h<24;h++){const m=h*60+30;cov.push(a.filter(v=>HRS[v.Vendor_ID].s.some(s=>m>=s[0]&&m<s[1])).length)}
+  const covN=a.filter(v=>HRS[v.Vendor_ID].s.length).length;const peak=cov.indexOf(Math.max(...cov))+5;
+  const grp=(key)=>{const m={};a.forEach(v=>{const k=v[key]||'Other';(m[k]=m[k]||[]).push(v.Open_Minutes)});return Object.entries(m).map(([k,x])=>({k,n:x.length,mean:sum(x)/x.length})).filter(x=>x.n>=3).sort((p,q)=>p.mean-q.mean)};
+  const gc=grp('Corridor'),gt=grp('Type_Group');
+  const cats=[['Morning opener (before 10:00)',S.morning],['Midday opener (10:00–14:59)',S.mid],['Afternoon or evening opener (15:00 or later)',S.eve]];
+  const rows=a.slice().sort((p,q)=>p.Open_Minutes-q.Open_Minutes||(p.Close_Minutes||0)-(q.Close_Minutes||0));
+  const nm=V.filter(v=>v.Open_Minutes==null).length;
+  $('#main').innerHTML=`
+  <section class="sec"><h2>When do vada pav centres open?</h2><p class="lede">Based on opening hours printed in online listings for ${S.n} of ${N} vendors. ${nm} vendors have no hours on record. The average mixes all-day stalls with evening-only stalls, so read the median and the groups too.</p>
+   <div class="tiles">${tile('Average opening time',fmtT(S.mean),'mean of '+S.n+' vendors')}${tile('Median opening time',fmtT(S.median),'half open earlier')}${tile('Earliest / latest',fmtT(S.min)+' / '+fmtT(S.max),'first opening time')}${tile('Average closing time',fmtT(S.cmean),'median '+fmtT(S.cmed))}${tile('Typical day length',num(S.spanMed/60,1)+' h','median hours open')}</div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Opening times by hour</h3>${ex({what:"Counts how many vendors open in each hour of the day.",x:"Hour of the day the stall first opens",y:"Number of vendors",res:`Most vendors open at ${String(hb[hc.indexOf(Math.max(...hc))]).padStart(2,'0')}:00 (${Math.max(...hc)} vendors); ${S.early} open before 08:00`,dec:"Opening around 07:00–09:00 puts you with the main commuter and breakfast crowd; opening after 15:00 means competing only for evening snacks."})}<div class="cv"><canvas id="h1"></canvas></div></div>
+   <div class="card"><h3>How many are open at each hour</h3>${ex({what:"Shows what share of vendors are serving at each hour of a normal day.",x:"Hour of the day",y:"Number of vendors open (of "+covN+" with full hours)",res:`Open at 07:30: ${cov[2]} of ${covN}; at 12:30: ${cov[7]}; evening peak ${Math.max(...cov)} at ${String(peak).padStart(2,'0')}:30`,dec:"Hours where few vendors are open are a possible advantage, but only if customers are there at that hour; early mornings are the thinnest."})}<div class="cv"><canvas id="h2"></canvas></div></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>Three kinds of opener</h3>${ex({what:"Splits vendors into morning, midday and evening openers.",x:"Number of vendors",y:"Opening group",res:`${cats[0][1]} morning, ${cats[1][1]} midday and ${cats[2][1]} afternoon or evening openers`,dec:"Pick the group whose customers you want: morning for commuters, evening for snackers and after-work crowds."})}<div class="cv" style="height:200px"><canvas id="h3"></canvas></div></div>
+   <div class="card"><h3>Average opening time by railway corridor</h3>${ex({what:"Compares the average opening time across the Western, Central, Harbour and interchange areas.",x:"Average opening time (clock time)",y:"Railway corridor (n = vendors with hours)",res:gc.length?`${gc[0].k} opens earliest on average (${fmtT(gc[0].mean)}); ${gc[gc.length-1].k} latest (${fmtT(gc[gc.length-1].mean)})`:'Too few vendors',dec:"Differences are small and each group is a handful of stalls, so use this only to decide where to check in person."})}<div class="cv" style="height:200px"><canvas id="h4"></canvas></div></div>
+  </section>
+  <section class="sec"><div class="card"><h3>Opening time by outlet type</h3>${ex({what:"Compares stalls and counters with shops and restaurants.",x:"Average opening time (clock time)",y:"Outlet type (n = vendors with hours)",res:gt.length?gt.map(x=>`${esc(x.k)} ${fmtT(x.mean)} (n=${x.n})`).join('; '):'Too few vendors',dec:"In this data stalls open later on average because many are evening-only; a shop or restaurant format more often covers the breakfast and commuter hours."})}<div class="cv" style="height:160px"><canvas id="h5"></canvas></div></div></section>
+  <section class="sec"><h2>Opening time by vendor</h2><p class="lede">Earliest opener first. “Differ” means listings gave different hours, so check on site; the opening time shown is the first one stated.</p>
+   <div class="card"><div class="tw" style="max-height:520px;overflow:auto">${tbl(['Vendor','Locality','Opens','Closes','Hours a day','Note'],rows.map(v=>{const h=HRS[v.Vendor_ID];const sp=h.s&&h.s.length?sum(h.s.map(x=>x[1]-x[0]))/60:null;return [esc(short(v.Business_Name,34)),esc(v.Locality),'<b>'+fmtT(v.Open_Minutes)+'</b>',v.Close_Minutes==null?null:fmtT(v.Close_Minutes),sp==null?null:num(sp,1),'<span class="small muted">'+(h.sp?'split hours; ':'')+(h.d?'listings differ or need recheck':'')+'</span>']}),[2,3,4])}</div></div></section>
+  <section class="sec"><div class="caution"><b>Read with care.</b> Hours come from listings and may be out of date; many say “recheck”. Sunday and holiday hours are not modelled. A closing time past midnight is shown as the next-day clock time. Opening times describe competitors, not customer demand.</div></section>`;
+  const fmtTick=v=>fmtT(v);
+  mk('h1',barV(hb.map(h=>String(h).padStart(2,'0')+':00'),hc,css('--accent')),'Opening hour','Number of vendors');
+  mk('h2',{type:'bar',data:{labels:Array.from({length:19},(_,i)=>String(i+5).padStart(2,'0')+':00'),datasets:[{data:cov,backgroundColor:css('--gB'),borderRadius:3}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}},'Hour of day','Vendors open');
+  mk('h3',barH(cats.map(c=>c[0]),cats.map(c=>c[1]),[css('--gA'),css('--gC'),css('--gD')]),'Number of vendors','Opening group');
+  mk('h4',barH(gc.map(x=>x.k+' (n='+x.n+')'),gc.map(x=>Math.round(x.mean)),css('--accent'),{scales:{x:{min:0,max:1080,ticks:{stepSize:120,callback:fmtTick}},y:{ticks:{autoSkip:false}}},plugins:{tooltip:{callbacks:{label:c=>fmtT(c.raw)}}}}),'Average opening time','Corridor');
+  mk('h5',barH(gt.map(x=>x.k+' (n='+x.n+')'),gt.map(x=>Math.round(x.mean)),css('--gB'),{scales:{x:{min:0,max:1080,ticks:{stepSize:120,callback:fmtTick}},y:{ticks:{autoSkip:false}}},plugins:{tooltip:{callbacks:{label:c=>fmtT(c.raw)}}}}),'Average opening time','Outlet type');
+}
+
+
+const WEB={'MVP-0016':'mamakanes.com','MVP-0045':'jainsweet.com'};
+function digitalStats(){
+  const pl={};R.forEach(r=>{const p=(r.Platform||'').toLowerCase();const s=(pl[r.Vendor_ID]=pl[r.Vendor_ID]||new Set());
+    if(/zomato|district/.test(p))s.add('Zomato');if(/swiggy/.test(p))s.add('Swiggy');if(/magicpin/.test(p))s.add('Magicpin');
+    if(/google|maps|wanderlog|pagenearby|indiarestros/.test(p))s.add('Google-derived');if(/justdial/.test(p))s.add('Justdial');if(/yappe|bestmumbai/.test(p))s.add('Directory');if(/local (business )?listing|snapshot/.test(p))s.add('Unnamed listing')});
+  const rows=V.map(v=>{const s=pl[v.Vendor_ID]||new Set();const app=['Zomato','Swiggy','Magicpin'].some(k=>s.has(k));const dir=['Google-derived','Justdial','Directory','Unnamed listing'].some(k=>s.has(k));
+    return {id:v.Vendor_ID,v,s,web:!!WEB[v.Vendor_ID],phone:!!v.Phone,app,dir,any:s.size>0,ch:(!!v.Phone)+(!!WEB[v.Vendor_ID])+app+dir}});
+  const cnt=f=>rows.filter(f).length;
+  return {rows,web:cnt(r=>r.web),phone:cnt(r=>r.phone),app:cnt(r=>r.app),dir:cnt(r=>r.dir),any:cnt(r=>r.any),zom:cnt(r=>r.s.has('Zomato')),sw:cnt(r=>r.s.has('Swiggy')),mp:cnt(r=>r.s.has('Magicpin')),gg:cnt(r=>r.s.has('Google-derived')),none:cnt(r=>r.ch===0)}}
+function eventCalc(){const o=EQ,pcs=o.guests*o.pcs,rev=pcs*o.price,ing=pcs*o.cost,lab=o.staff*o.pay,fx=lab+o.travel,profit=rev-ing-fx,cm=o.price-o.cost,beP=cm>0?fx/cm:null;
+  const need=o.hrs>0?pcs/o.hrs:0,stations=o.cap>0?Math.ceil(need/o.cap):null;return {pcs,rev,ing,lab,fx,profit,beG:beP==null?null:Math.ceil(beP/Math.max(o.pcs,0.0001)),need,stations,margin:rev?profit/rev*100:null}}
+function visitSheet(){const S=digitalStats();const e=x=>{x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const h=['Vendor_ID','Vendor','Locality','Reviews seen','Phone on file','Website on file','Platforms with a listing','Instagram handle','Facebook page','WhatsApp number','Google Business profile link','Offers catering or events (Y/N)','Event menu or per-head price','Min guests / lead time','Checked on (date)','Notes'];
+  const rows=S.rows.slice().sort((a,b)=>(b.v.Max_Review_Count||0)-(a.v.Max_Review_Count||0)).map(r=>[r.id,r.v.Business_Name,r.v.Locality,r.v.Max_Review_Count||'',r.v.Phone||'',WEB[r.id]||'',[...r.s].join('; '),'','','','','','','','']);
+  return [h.join(',')].concat(rows.map(r=>r.map(e).join(','))).join('\n')}
+function digitalView(){
+  const S=digitalStats();const E=eventCalc();const o=EQ;
+  const ch=[0,1,2,3,4].map(k=>S.rows.filter(r=>r.ch===k).length);
+  const fld=(k,l,s)=>`<div class="fld"><label for="e_${k}">${l}</label><input id="e_${k}" data-k="${k}" type="number" min="0" step="${s||1}" value="${o[k]}"></div>`;
+  const chains=[['Goli Vada Pav','Official site claims 300 outlets across India (observed 24 Oct 2026); Wikipedia gives “over 300” and also 150, both undated','Franchise enquiries invited','Official site advertises events, party, corporate and bulk orders','Not checked',''],
+   ['Jumbo King','Official page says 110+ outlets (Mumbai, Navi Mumbai, Thane, Delhi, Lucknow, Hyderabad); Wikipedia says 145+ and 300+ in 2017, so figures conflict','Franchise model; enquiries on contact page','Not found in the sources checked','Swiggy and Zomato delivery (Wikipedia)',''],
+   ['Bhau Vada Pav','At least 3 outlets found (Ghatkopar, Mulund, Bhandup); full count unknown','No public franchise terms','Not found','Not checked',''],
+   ['Babu Vada Pav','Multiple locations reported; exact number not verified','No public franchise terms','Not found','Not checked',''],
+   ['Lataz Vada Pav','2 outlets in this data (Sai Wadi, Chakala)','None found','Not found','Zomato listing for Chakala','']];
+  $('#main').innerHTML=`
+  <section class="sec"><h2>How easy are vada pav vendors to reach online?</h2><p class="lede">This counts what the research recorded about websites, ordering apps and phone numbers. <b>Instagram, Facebook and WhatsApp were not captured</b> for any vendor, so zero in those columns means “not checked”, not “does not exist”. The download at the bottom is a sheet to fill them in.</p>
+   <div class="tiles">${tile('Official website',S.web,'of '+N+' outlet records')}${tile('Phone number listed',S.phone,'of '+N)}${tile('On Zomato, Swiggy or Magicpin',S.app,'of '+N)}${tile('Any rated listing',S.any,'of '+N)}${tile('No channel recorded',S.none,'no phone, site or listing')}${tile('Catering or events offer',0,'recorded for outlets')}</div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Where vendors can be found</h3>${ex({what:"Counts vendors by the kind of online footprint recorded for them.",x:"Number of vendors (of "+N+")",y:"Type of presence",res:`${S.any} vendors have a rated listing and ${S.phone} a phone number, but only ${S.app} are on Zomato, Swiggy or Magicpin and only ${S.web} have a website`,dec:"A vendor with a website, a messaging number and event details stands out; most competitors can only be reached by phone or a walk-up."})}<div class="cv" style="height:300px"><canvas id="d1"></canvas></div></div>
+   <div class="card"><h3>How many channels each vendor has</h3>${ex({what:"Groups vendors by how many of four channels they have: phone, website, ordering app, map or directory listing.",x:"Number of channels (0 to 4)",y:"Number of vendors",res:`${ch[0]+ch[1]} of ${N} vendors have 0–1 channels; ${ch[3]+ch[4]} have 3 or more`,dec:"Most vendors are hard to find and hard to book. A buyer comparing three caterers will pick the one that answers fastest and shows proof."})}<div class="cv" style="height:300px"><canvas id="d2"></canvas></div></div>
+  </section>
+  <section class="sec"><h2>Chains and multi-outlet brands</h2><p class="lede">Outlet counts are company claims and differ by source. None is a verified census.</p>
+   <div class="card">${tbl(['Brand','Outlets claimed','Franchise','Events or catering','Delivery apps'],chains.map(c=>[`<b>${esc(c[0])}</b>`,'<span class="small">'+esc(c[1])+'</span>','<span class="small">'+esc(c[2])+'</span>','<span class="small">'+esc(c[3])+'</span>','<span class="small">'+esc(c[4])+'</span>']))}<p class="small muted" style="margin-top:8px">Sources: the brand research sheet (24 Oct 2026), Wikipedia pages for Goli Vada Pav and Jumbo King, and Franchise India. Brand websites and social pages could not be opened from here, so Instagram or Facebook pages are not confirmed.</p></div></section>
+  <section class="sec"><h2>Where the gap becomes an opportunity</h2><p class="lede">Suggestions based on the gaps above, not measured demand.</p>
+   <div class="grid2">
+    <div class="card"><h3>What a stronger presence would add</h3>${tbl(['Most vendors today','An event-ready vendor shows'],[['Phone or walk-up only','A WhatsApp Business number and a quote form'],['Ratings on apps, no event menu','A catering page: per-head price, minimum guests, lead time'],['No photos of events','Instagram posts and highlights of live counters at weddings and offices'],['Unclear licence and billing','Food-safety licence and GST invoice stated up front'],['Capacity unknown','Pieces per hour and stations stated, so a planner can trust the timing']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div>
+    <div class="card"><h3>Who to reach and how</h3>${tbl(['Segment','Buyer','Where to reach'],[['Corporate events, office cafeteria days, festival lunches','HR, admin, facilities','LinkedIn, email to office admins, corporate caterer partnerships'],['Weddings, sangeet, reception snack counters','Family, wedding planner','Instagram, Google Business profile, planner and caterer tie-ups'],['College fests, housing societies, Ganesh mandals','Committee members','WhatsApp groups, sample tastings, local notice boards'],['Birthdays and private parties','Host','Instagram, WhatsApp, repeat customers']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}<p class="small muted" style="margin-top:8px">Proof this is sold elsewhere: a vada pav caterer listed on the Add to Event marketplace markets to weddings, corporate events and private parties (UK listing); Goli Vada Pav advertises events, party, corporate and bulk orders.</p></div>
+   </div></section>
+  <section class="sec"><h2>Event quote calculator</h2><p class="lede"><b>All starting numbers are examples</b>, not data. Change them to price a live counter at a corporate event or wedding.</p>
+   <div class="card"><div class="ctl in" style="flex-wrap:wrap">${fld('guests','Guests')}${fld('pcs','Pieces per guest',0.5)}${fld('price','Price per piece (₹)')}${fld('cost','Ingredient and pack cost per piece (₹)',0.5)}${fld('staff','Staff at the counter')}${fld('pay','Pay per staff for the event (₹)',50)}${fld('travel','Travel, gas and setup (₹)',100)}${fld('hrs','Serving window (hours)',0.5)}${fld('cap','Pieces per hour per station')}</div>
+   <div class="tiles">${tile('Pieces needed',num(E.pcs,0))}${tile('Quote total','₹'+num(E.rev,0),'₹'+num(o.price*o.pcs,0)+' per guest')}${tile('Profit','₹'+num(E.profit,0),E.margin==null?'':num(E.margin,0)+'% margin')}${tile('Break-even guests',E.beG==null?'None':num(E.beG,0),'to cover staff and setup')}${tile('Stations needed',E.stations==null?'–':E.stations,num(E.need,0)+' pieces per hour')}</div></div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Event profit by number of guests</h3>${ex({what:"Shows profit for an event as the guest count grows, at your price and ₹5 either side.",x:"Number of guests",y:"Profit in rupees (below zero is a loss)",res:E.beG==null?'Price does not cover piece cost':`You break even at about ${num(E.beG,0)} guests; at ${o.guests} guests profit is ₹${num(E.profit,0)}`,dec:"Set a minimum guest count in your quote so small events do not lose money."})}<div class="cv"><canvas id="d3"></canvas></div></div>
+   <div class="card"><h3>Where the quote money goes</h3>${ex({what:"Splits the quote total into ingredients, staff, travel and setup, and profit.",x:"Rupees",y:"Cost item",res:`Ingredients ₹${num(E.ing,0)}, staff ₹${num(E.lab,0)}, travel and setup ₹${num(o.travel,0)}, profit ₹${num(E.profit,0)}`,dec:"If staff and setup are a large share, push for a minimum order or add a package that raises pieces per guest."})}<div class="cv"><canvas id="d4"></canvas></div></div>
+  </section>
+  <section class="sec"><h2>Fill the gaps</h2><p class="lede">Download a sheet listing all ${N} vendors, most-reviewed first, with blank columns for Instagram, Facebook, WhatsApp, Google profile and event offers. Fill it in by searching each name or calling the number.</p>
+   <div class="ctl"><button id="dvs">Download digital-presence sheet (CSV)</button><span class="muted small" id="dmsg"></span></div></section>
+  <section class="sec"><div class="caution"><b>Read with care.</b> Website, app and phone counts come from the research workbook; blanks are not proof of absence. Chain outlet counts are claims. No event demand or prices are measured here; the calculator uses your own numbers.</div></section>`;
+  document.querySelectorAll('#main input[data-k]').forEach(i=>i.addEventListener('change',e=>{const n=parseFloat(e.target.value);if(!(n>=0))return;EQ[e.target.dataset.k]=n;render()}));
+  $('#dvs').addEventListener('click',()=>save('Vada_Pav_Digital_Presence_Sheet.csv',()=>visitSheet()));
+  mk('d1',barH(['Map or directory listing','Phone number listed','Zomato, Swiggy or Magicpin','Official website','Business email'],[S.dir,S.phone,S.app,S.web,1],css('--accent'),{scales:{x:{beginAtZero:true,max:N},y:{ticks:{autoSkip:false}}}}),'Vendors (of '+N+')','Type of presence');
+  mk('d2',barV(['0','1','2','3','4'],ch,[css('--gD'),css('--gC'),css('--gC'),css('--gA'),css('--gA')]),'Channels per vendor','Vendors');
+  const gs=Array.from({length:13},(_,i)=>Math.round(Math.max(o.guests,E.beG||0,50)*2*i/12/10)*10);const ps=[o.price-5,o.price,o.price+5].filter(p=>p>0);
+  const pf=(p,g)=>g*o.pcs*(p-o.cost)-(o.staff*o.pay+o.travel);
+  mk('d3',{type:'line',data:{labels:gs,datasets:ps.map((p,i)=>({label:'₹'+p+' per piece',data:gs.map(g=>pf(p,g)),borderColor:p===o.price?css('--accent'):[css('--gB'),css('--gC'),css('--gD')][i%3],borderWidth:p===o.price?3:1.5,pointRadius:0}))},options:{plugins:{legend:{display:true}},scales:{y:{ticks:{callback:v=>'₹'+num(v,0)}}}}},'Guests','Profit (₹)');
+  mk('d4',barH(['Ingredients','Staff','Travel and setup','Profit'],[Math.round(E.ing),Math.round(E.lab),Math.round(o.travel),Math.round(E.profit)],[css('--gC'),css('--gB'),css('--gD'),css('--gA')],{scales:{x:{ticks:{callback:v=>'₹'+num(v,0)}},y:{ticks:{autoSkip:false}}}}),'Rupees','Cost item');
+}
+
+
+const PLAN=[
+ ['Weeks 1–2 · Foundation',[
+  ['f1','Choose one brand name, spelling and tagline, and use it everywhere','Corporate buyers check that your name matches on every page.'],
+  ['f2','Make a simple logo and two brand colours','One look across Instagram, LinkedIn, WhatsApp and the menu builds trust.'],
+  ['f3','Write a 3-line brand story and 5 proof points (recipe, sourcing, hygiene, years, location)','Authentic brands show real facts, not slogans.'],
+  ['f4','Buy a domain and set up a business email, for example hello@yourbrand.in','A company email looks credible to corporate buyers and is needed to run a clean LinkedIn Page.'],
+  ['f5','Get your food licence or registration sorted and note the number','Delivery apps and corporate buyers ask for it. Check the current turnover limits (see the documents table).'],
+  ['f6','Put PAN, GST (if it applies to you), trade licence and a bank account in the business name in order','Needed for apps, invoices and vendor forms.'],
+  ['f7','Shoot 30 real photos and 5 short videos: frying, assembling, serving, kitchen, queue','Real content is your cheapest proof.']]],
+ ['Weeks 3–4 · Core profiles',[
+  ['c1','Claim or create your Google Business Profile and verify it','Google says verification can take up to 5 business days; it unlocks editing and replies.'],
+  ['c2','Add hours (including festivals), menu with prices, photos, and a WhatsApp chat button to the Google profile','Google recommends keeping hours, menu and photos current.'],
+  ['c3','Set up WhatsApp Business: profile, catalog, greeting, away message, quick replies, QR code','Free tools on the WhatsApp Business app that turn calls into trackable enquiries.'],
+  ['c4','Switch Instagram to a Business account, write the bio, add Highlights: Menu, Events, Hygiene, Reviews','Business accounts get contact buttons and Insights.'],
+  ['c5','Create a LinkedIn Company Page: logo, tagline, About, website, “Contact us” button','The corporate-standard channel for reaching HR and admin teams.'],
+  ['c6','Build a one-page website: story, menu, catering packages, contact form or WhatsApp button, licence number','The page buyers check before they call.']]],
+ ['Weeks 5–8 · Proof and reach',[
+  ['p1','Post at least 10 Reels this month','Instagram suggests at least 10 Reels a month; Buffer found Reels get about 36% more reach than image posts.'],
+  ['p2','Reply to every review and put a review QR code at the counter','Google advises replying to both positive and negative reviews.'],
+  ['p3','Run 3 tastings near offices, colleges or housing societies and collect photos and a short testimonial with permission','Builds the proof you will later show corporate buyers.'],
+  ['p4','Decide on Zomato or Swiggy using the delivery calculator below, then apply if it pays','Commission is typically 15–30%, so check your margin first.'],
+  ['p5','Write a one-page catering sheet: per-head price, minimum guests, lead time, capacity per hour','Planners compare caterers on a clear package.'],
+  ['p6','Post on LinkedIn twice a week using the 3-2-1 mix','LinkedIn guidance: three industry posts, two company updates, one service post.']]],
+ ['Weeks 9–13 · Sales',[
+  ['s1','List 50 offices, co-working spaces and colleges within your delivery range and find the admin or HR contact on LinkedIn','Your target list.'],
+  ['s2','Send 10 personalised messages a week and track replies in a sheet','Quality outreach beats mass posting.'],
+  ['s3','Meet 3 wedding planners or caterers and offer a live vada pav counter as an add-on','Planners control many bookings.'],
+  ['s4','Ask 3 happy customers for written testimonials and permission to use their logo','Social proof for corporate buyers.'],
+  ['s5','Assemble a vendor pack: documents, references, sample quote on letterhead','Corporate empanelment asks for these.'],
+  ['s6','Review the numbers, find the weakest step in the funnel and fix it','Use the funnel calculator below.']]]];
+const PTASKS=PLAN.flatMap(p=>p[1].map(x=>({ph:p[0],id:x[0],t:x[1],why:x[2]})));
+function savePlan(){try{localStorage.setItem('vp_plan',JSON.stringify(planDone))}catch(e){}}
+function planView(){
+  const S=digitalStats();const done=PTASKS.filter(x=>planDone[x.id]).length;const pc=Math.round(done/PTASKS.length*100);
+  const dn=DL.price*(1-DL.comm/100)-DL.cost-DL.fee,dd=DL.price-DL.cost,beC=DL.price>0?(DL.price-DL.cost-DL.fee)/DL.price*100:null;
+  const fq=FN.enq*FN.quote/100,fb=fq*FN.close/100,fr=fb*FN.value;
+  const f=(o,k,l,s)=>`<div class="fld"><label for="${o}_${k}">${l}</label><input id="${o}_${k}" data-o="${o}" data-k="${k}" type="number" min="0" step="${s||1}" value="${({DL,FN})[o][k]}"></div>`;
+  const src=[['FSSAI order dated 13 March 2026, revised turnover thresholds','https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf'],['Swiggy: complete guide to partnering','https://blog.swiggy.com/food/complete-guide-to-partner-with-swiggy/'],['Swiggy registration process 2026 (Agile Regulatory)','https://www.agileregulatory.com/blogs/swiggy-restaurant-partner-registration-process-in-2026'],['Zomato partner registration 2026 (Agile Regulatory)','https://www.agileregulatory.com/blogs/how-to-apply-for-zomato-restaurant-partner-registration-in-2026-'],['Google Business Profile best practices playbook 2026','https://services.google.com/fh/files/helpcenter/official_gbp_best_practices_playbook_2026.pdf'],['LinkedIn for business (Buffer)','https://buffer.com/resources//linkedin-for-business/'],['Instagram for small business (Buffer)','https://buffer.com/resources/instagram-small-business/'],['WhatsApp Business app features','https://whatsappbusiness.com/products/business-app-features/'],['Sample caterer empanelment tender, Mumbai (ICSI)','https://www.icsi.edu/media/filer_public/3d/65/3d6509d3-aa59-47a5-b68c-e730c68dfe28/tender_for_empanelment_of_catering_services.pdf'],['WedMeGood terms (vendor listings)','https://www.wedmegood.com/terms'],['FSSAI registration vs licence (ClearTax, 2024, older limits)','https://cleartax.in/s/fssai-registration-vs-license']];
+  const tpl=[['Instagram bio','[Brand] · Fresh Mumbai vada pav, fried to order\nOffice and event live counters in [Area]\nOrder or enquire on WhatsApp ↓'],
+   ['LinkedIn tagline','Fresh Mumbai vada pav for offices, events and weddings in [City]'],
+   ['LinkedIn About','[Brand] makes vada pav fresh to order in [Area], using [one real fact: recipe, supplier or years]. We run live counters for office events, festival lunches and weddings, with fixed per-head packages, a licensed kitchen and GST invoices. Message us for a quote.'],
+   ['WhatsApp greeting','Hi, thanks for messaging [Brand]. For orders, tell us the items and pickup time. For events, send the date, guest count and area and we will reply with a quote.'],
+   ['WhatsApp away message','We are closed now and open again at [time]. Leave your message and we will reply first thing.'],
+   ['Corporate outreach message','Hello [Name], I run [Brand], a licensed vada pav kitchen in [Area]. We set up live counters for team lunches and festival events (minimum [N] guests, about [N] pieces an hour per station, GST invoice). Could I send a one-page menu and quote for your next event?']];
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Brand and digital plan</h2><p class="lede">Only ${S.web} of ${N} vendors in this research have a website and none have a recorded Instagram or LinkedIn page. A complete, consistent and honest presence is the gap to fill. This is a 13-week plan with tick boxes that you can use as a working checklist. Ticks are saved in this browser only.</p>
+   <div class="tiles">${tile('Plan progress',pc+'%',done+' of '+PTASKS.length+' tasks')}${tile('Channels to set up','6','Google, WhatsApp, Instagram, LinkedIn, website, delivery apps')}${tile('Plan length','13 weeks','four phases')}${tile('Cost to start','Low','mostly free tools; domain and photos extra')}</div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>13-week checklist</h3>${ex({what:"Shows how much of each phase of the plan is done.",x:"Percent of tasks done",y:"Plan phase",res:`${done} of ${PTASKS.length} tasks done (${pc}%)`,dec:"Finish foundation tasks first; skipping them makes every later channel look inconsistent."})}<div class="cv" style="height:220px"><canvas id="g1"></canvas></div></div>
+   <div class="card"><h3>Why these six channels</h3>${tbl(['Channel','Job it does'],[['Google Business Profile','Found on Maps and Search; calls and directions'],['WhatsApp Business','Quotes, orders, repeat customers'],['Instagram','Proof: food, queue, events'],['LinkedIn Page','Credibility with HR and admin buyers'],['Website','Menu, catering packages, contact form, licence number'],['Zomato or Swiggy','Delivery orders, at a commission']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div>
+  </section>
+  ${PLAN.map(p=>`<section class="sec"><h2>${esc(p[0])}</h2><div class="card">${p[1].map(x=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--soft);font-weight:400;cursor:pointer"><input type="checkbox" data-t="${x[0]}" ${planDone[x[0]]?'checked':''} style="margin-top:3px;width:18px;height:18px"><span><b>${esc(x[1])}</b><br><span class="small muted">${esc(x[2])}</span></span></label>`).join('')}</div></section>`).join('')}
+  <section class="sec"><h2>Channel playbook</h2><div class="card"><div class="tw">${tbl(['Channel','Set up','Keep it up','Cost'],[
+   ['Google Business Profile','Verify, then add hours, menu with prices, photos, WhatsApp chat','Post weekly, update festival hours, reply to every review, review QR code at counter','Free'],
+   ['WhatsApp Business','Business profile, catalog with collections, greeting, away message, quick replies, labels, QR code and short link','Reply the same day; label enquiries as new, quoted, booked','Free app'],
+   ['Instagram','Business account, clear bio with call to action, up to five links, Highlights','At least 10 Reels a month; 5-3-1 mix: five value, three community, one promotional post; check Insights weekly','Free'],
+   ['LinkedIn Company Page','Logo 300 × 300 px, tagline, About, website, call-to-action button, admins with roles','3-2-1 mix: three industry, two company updates, one service post; ask team to list the page as workplace','Free'],
+   ['Website','One page: story, menu, catering packages, form or WhatsApp button, licence number, GST invoice note','Update menu and prices; add event photos and testimonials','Domain and hosting extra'],
+   ['Zomato or Swiggy','FSSAI, PAN, bank proof, menu and photos; GST where it applies; trade licence; name and address must match every document','Keep menu and hours live; watch commission against margin','Commission per order']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div><p class="small muted" style="margin-top:8px">Sources: Google, LinkedIn guidance via Buffer, Instagram guidance via Buffer, WhatsApp Business, Swiggy and Zomato onboarding guides. Details change, so confirm on each platform.</p></div></section>
+  <section class="sec"><h2>Corporate-ready document pack</h2><p class="lede">Corporate buyers and tenders ask for the same papers. A sample Mumbai caterer empanelment tender (ICSI) asked for the items below.</p>
+   <div class="grid2"><div class="card">${tbl(['Item','Why'],[['Legal form: proprietor with food trade licence, company, LLP or partnership','Who is contracting'],['PAN and GST registration','Invoices and tax'],['Food licence or registration','Food safety proof'],['MSME or Udyam certificate, if applicable','Preference with some buyers'],['Bidder form with bank details','Payment setup'],['Quotation on company letterhead, signed and stamped','Formal quote'],['Undertaking of no pending case or blacklisting','Clean record'],['Work orders and client certificates','Experience proof']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div>
+   <div class="card"><h3>Be realistic about eligibility</h3><p class="small">That sample tender also required <b>5 years of catering experience</b>, <b>average turnover of at least ₹10 lakh</b> over 3 years, and a supply point within 5 km. A new brand will not meet that. Start with private and small corporate events, subcontract through established caterers, and collect written testimonials now so references exist later. (The tender also contradicts itself on location, Mumbai versus Delhi/NCR; it is one example, not a rule.)</p>
+   <h3 style="margin-top:12px">Food licence limits changed</h3><p class="small">An FSSAI order dated 13 March 2026, effective 1 April 2026, sets <b>registration up to ₹1.5 crore turnover</b>, state licence from ₹1.5 crore to ₹50 crore, and central licence above ₹50 crore. Many online guides still show ₹12 lakh and ₹20 crore, which are the old limits. Confirm on the FSSAI site, and ask a CA about GST, because limits differ for goods and services.</p></div></div></section>
+  <section class="sec"><h2>Four-week content calendar</h2><p class="lede">A starting rhythm, not a rule. Instagram follows the 5-3-1 mix and LinkedIn the 3-2-1 mix from the guidance above.</p>
+   <div class="card"><div class="tw">${tbl(['Week','Instagram (value · community · promo)','LinkedIn','Google profile'],[
+    ['1','Reel: how the batter and chutney are made · Story: poll on spice level · Post: opening hours and menu','Industry: office snack ideas for team events · Update: we are now taking event bookings','Post: menu and hours'],
+    ['2','Reel: 60-second fry-to-plate · Story: meet the team · Post: customer photo with permission','Industry: planning food for 100 guests · Service: live counter package','Post: offer'],
+    ['3','Reel: ingredient sourcing · Story: behind the counter · Post: tasting event recap','Update: tasting event recap · Industry: what makes street food safe at events','Post: event photo'],
+    ['4','Reel: customer reaction · Story: question box · Post: festival hours and event packages','Service: one-page catering sheet · Update: first client testimonial','Post: festival hours']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div></div></section>
+  <section class="sec"><h2>Is a delivery app worth it?</h2><p class="lede">Reported commissions: Swiggy about 15–30% of order value, Zomato about 18–25% plus GST (third-party guides, not the platforms). <b>Prices and costs below are examples.</b></p>
+   <div class="card"><div class="ctl in" style="flex-wrap:wrap">${f('DL','price','Menu price (₹)')}${f('DL','cost','Cost per unit (₹)',0.5)}${f('DL','comm','Commission (%)',0.5)}${f('DL','fee','Other fee per order (₹)',0.5)}</div>
+   <div class="tiles">${tile('Profit per order, app','₹'+num(dn,1),'after commission')}${tile('Profit per order, direct','₹'+num(dd,1),'WhatsApp or counter')}${tile('Break-even commission',beC==null?'–':num(beC,0)+'%','profit hits zero')}</div></div>
+   <div class="card" style="margin-top:14px"><h3>Profit per order as commission rises</h3>${ex({what:"Shows what is left per order after the app takes its commission.",x:"Commission in percent of order value",y:"Profit per order in rupees",res:dn<0?`At ${DL.comm}% you lose ₹${num(-dn,1)} on every order`:`At ${DL.comm}% you keep ₹${num(dn,1)} per order versus ₹${num(dd,1)} direct`,dec:"If the app profit is thin, use apps for reach but push repeat customers to your own WhatsApp number."})}<div class="cv"><canvas id="g2"></canvas></div></div></section>
+  <section class="sec"><h2>Enquiry to booking: how many events could this bring?</h2><p class="lede"><b>All numbers are examples.</b> Use your own after the first month.</p>
+   <div class="card"><div class="ctl in" style="flex-wrap:wrap">${f('FN','enq','Enquiries per month')}${f('FN','quote','Enquiries that get a quote (%)')}${f('FN','close','Quotes that book (%)')}${f('FN','value','Average event value (₹)',500)}</div>
+   <div class="tiles">${tile('Quotes sent per month',num(fq,1))}${tile('Bookings per month',num(fb,1))}${tile('Monthly event revenue','₹'+num(fr,0))}</div></div>
+   <div class="card" style="margin-top:14px"><h3>Where enquiries are lost</h3>${ex({what:"Shows how many enquiries become quotes and then bookings.",x:"Stage of the sales path",y:"Count per month",res:`${num(FN.enq,0)} enquiries give ${num(fq,1)} quotes and ${num(fb,1)} bookings`,dec:"Fix the biggest drop first: slow replies lose enquiries before quotes, weak proof loses quotes before bookings."})}<div class="cv" style="height:220px"><canvas id="g3"></canvas></div></div></section>
+  <section class="sec"><h2>Authentic brand rules</h2><div class="card"><ul style="margin:0;padding-left:18px;line-height:1.7"><li>Use real photos of your own food, kitchen and team; avoid stock images.</li><li>Keep name, address, phone and hours identical on Google, Instagram, LinkedIn, the website and apps.</li><li>Show your food licence number and say you give GST invoices only if that is true.</li><li>Never buy or write fake reviews. Ask real customers, and reply to every review, good or bad.</li><li>Make only claims you can show, such as the recipe, the oil you use, or how long you have operated.</li><li>Name the person who answers messages and answer within the same day.</li></ul></div></section>
+  <section class="sec"><h2>Copy-ready messages</h2><p class="lede">Replace the words in [brackets]. Select the text and copy.</p><div class="grid2">${tpl.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><pre style="white-space:pre-wrap;margin:0;font-family:var(--f-body);font-size:13px;user-select:all">${esc(x[1])}</pre></div>`).join('')}</div></section>
+  <section class="sec"><h2>Measure it</h2><div class="card"><div class="tw">${tbl(['What','Where to read it','Look at'],[['Calls, directions, website clicks','Google Business Profile performance','Weekly'],['Reach, profile visits, follower conversion','Instagram Insights','Weekly'],['Page visitors, followers, post results','LinkedIn Page analytics','Monthly'],['Enquiries, quotes, bookings','Your own sheet or WhatsApp labels','Weekly'],['Review count and rating','Google and apps','Weekly']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div></div></section>
+  <section class="sec"><h2>Download</h2><div class="ctl"><button id="gdl">Download the 13-week plan (CSV)</button><span class="muted small" id="dmsg"></span></div></section>
+  <section class="sec"><h2>Sources</h2><div class="card"><ul style="margin:0;padding-left:18px;line-height:1.7">${src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul><p class="small muted" style="margin-top:8px">Guides from third parties (Agile Regulatory, ClearTax, Buffer) are not official; ClearTax's FSSAI limits are older than the March 2026 order. LinkedIn's own help page could not be opened, so LinkedIn guidance comes from Buffer.</p></div></section>
+  <section class="sec"><div class="caution"><b>Read with care.</b> This plan is guidance, not legal or tax advice. Platform rules, commissions and food-licence limits change. Targets and numbers in the calculators are examples.</div></section>`;
+  const y=window.scrollY;
+  document.querySelectorAll('#main input[data-t]').forEach(i=>i.addEventListener('change',e=>{planDone[e.target.dataset.t]=e.target.checked;savePlan();render();window.scrollTo(0,y)}));
+  document.querySelectorAll('#main input[data-o]').forEach(i=>i.addEventListener('change',e=>{const n=parseFloat(e.target.value);if(!(n>=0))return;({DL,FN})[e.target.dataset.o][e.target.dataset.k]=n;render();window.scrollTo(0,y)}));
+  $('#gdl').addEventListener('click',()=>save('Vada_Pav_Digital_Plan.csv',()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';return ['Phase,Task,Why,Done,Owner,Due date,Notes'].concat(PTASKS.map(x=>[x.ph,x.t,x.why,planDone[x.id]?'Y':'N','','',''].map(q).join(','))).join('\n')}));
+  mk('g1',barH(PLAN.map(p=>p[0].split(' · ')[0]),PLAN.map(p=>Math.round(p[1].filter(x=>planDone[x[0]]).length/p[1].length*100)),css('--gA'),{scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'}},y:{ticks:{autoSkip:false}}}}),'Percent of tasks done','Phase');
+  const cs=Array.from({length:8},(_,i)=>i*5);mk('g2',{type:'line',data:{labels:cs.map(c=>c+'%'),datasets:[{label:'Profit per order',data:cs.map(c=>+(DL.price*(1-c/100)-DL.cost-DL.fee).toFixed(2)),borderColor:css('--accent'),borderWidth:3,pointRadius:2},{label:'Direct, no commission',data:cs.map(()=>+(DL.price-DL.cost).toFixed(2)),borderColor:css('--gC'),borderDash:[6,4],borderWidth:1.5,pointRadius:0}]},options:{plugins:{legend:{display:true}},scales:{y:{ticks:{callback:v=>'₹'+v}}}}},'Commission (%)','Profit per order (₹)');
+  mk('g3',barH(['Enquiries','Quotes sent','Bookings'],[FN.enq,+fq.toFixed(1),+fb.toFixed(1)],[css('--gB'),css('--gC'),css('--gA')],{scales:{x:{beginAtZero:true},y:{ticks:{autoSkip:false}}}}),'Count per month','Stage');
+}
+
+
+const GUIDE_N=10;
+const PAIR=[
+ {k:'Samosa / samosa pav',g:4,gs:'Pipasa, Shivaji, Graduate, Gajanan',ed:0,ev:1,evs:'WedMeGood: mini samosa station',re:/samosa/i},
+ {k:'Bhajiya / bhaji (kanda, mirchi, moong, potato)',g:3,gs:'Shivaji, Graduate, Ashok',ed:0,ev:0,evs:'',re:/bhaji|bhajiya/i},
+ {k:'Masala or cutting chai',g:2,gs:'Aram, Ashok',ed:2,ev:0,evs:'Not mentioned in the event sources read',re:/\\bchai\\b|\\btea\\b/i,edn:'Free Press Journal pairs vada pav with cutting chai; Magicpin guide suggests masala chai at Aram'},
+ {k:'Misal pav',g:2,gs:'Gajanan, Ladu Samrat',ed:0,ev:1,evs:'Happiffie: misal pav live counter',re:/misal/i},
+ {k:'Poha / kanda poha',g:2,gs:'Aram, Gajanan',ed:0,ev:0,evs:'',re:/poha/i},
+ {k:'Pav bhaji',g:1,gs:'Aram',ed:0,ev:1,evs:'Happiffie: pav bhaji tawa counter',re:/pav bhaji/i},
+ {k:'Lassi / milkshake',g:1,gs:'Pipasa',ed:0,ev:0,evs:'',re:/\\blassi\\b|milkshake/i},
+ {k:'Medu vada',g:1,gs:'Pipasa',ed:0,ev:0,evs:'',re:/medu/i},
+ {k:'Buttermilk (chaas)',g:0,gs:'',ed:1,ev:0,evs:'',re:/butter ?milk|chaas|chhaas/i,edn:'The Infatuation: buttermilk “will help break the heat”'},
+ {k:'Kothimbir vadi',g:0,gs:'',ed:0,ev:0,evs:'',re:/kothimbir/i},
+ {k:'Jalebi (winter)',g:0,gs:'',ed:0,ev:2,evs:'WedMeGood: pair hot jalebi with milk or rabri; Happiffie dessert counters',re:/jalebi/i},
+ {k:'Chaat counter (bhel, pani puri, sev puri)',g:0,gs:'',ed:0,ev:2,evs:'WedMeGood and Happiffie list chaat counters',re:/bhel|pani puri|sev puri|chaat/i}];
+const SUIT=[
+ ['Vada pav, fresh fry',3,4,5,4,5,5],['Mini vada pav (slider)',3,4,5,4,4,5],['Mini samosa',4,5,5,4,5,4],['Cutting or masala chai',5,3,4,5,5,4],['Buttermilk (chaas)',4,5,3,5,5,5],['Sabudana vada',3,3,5,5,4,4],['Mirchi or kanda bhajiya',2,3,4,5,5,4],['Misal pav',4,3,2,5,4,3],['Jalebi (winter)',3,3,3,5,4,3],['Cold drink or soda',5,5,4,5,4,5]];
+const SUITC=['Holds 30+ min','Serves fast','Mess-free','Veg friendly','Low cost per head','Fits a live counter'];
+function wil(x,n){const z=1.96,p=x/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,c-h),Math.min(1,c+h)]}
+function pairData(){
+  const A=P.filter(p=>p.Grade==='A');const vA=new Set(A.map(p=>p.Vendor_ID)).size;
+  return {vA,rows:PAIR.map(r=>{const m=A.filter(p=>r.re.test(p.Item));const vs=new Set(m.map(p=>p.Vendor_ID)).size;
+    const ev=(r.g>0?1:0)+(vs>0?1:0)+(r.ed>0?1:0)+(r.ev>0?1:0);return Object.assign({},r,{pm:vs,pr:m.length?med(m.map(p=>p.Price_INR)):null,evid:ev})}).sort((a,b)=>b.evid-a.evid||b.g-a.g)}}
+function mbItems(){
+  const gp=re=>{const x=P.filter(p=>p.Grade==='A'&&re.test(p.Item)).map(p=>p.Price_INR);return x.length?med(x):null};
+  const cl=med(classicA.map(p=>p.Price_INR));
+  return [{id:'vp',n:'Vada pav',pr:cl,co:13,src:'price: data; cost: example'},{id:'chai',n:'Cutting chai',pr:15,co:6,src:'example'},{id:'chl',n:'Fried chilli and chutney',pr:0,co:2,src:'included; cost example'},{id:'sam',n:'Samosa pav',pr:gp(/samosa pav/i),co:15,src:'price: data; cost: example'},{id:'bhj',n:'Mirchi bhajiya pav',pr:gp(/mirchi bhajiya pav/i),co:14,src:'price: data; cost: example'},{id:'mis',n:'Misal pav',pr:gp(/^misal pav/i),co:30,src:'price: data; cost: example'},{id:'chs',n:'Buttermilk',pr:20,co:7,src:'example'},{id:'sod',n:'Cold drink',pr:20,co:12,src:'example'},{id:'jal',n:'Jalebi serving',pr:30,co:12,src:'example'}].map(x=>Object.assign(x,{pr:x.pr==null?25:x.pr}))}
+const MBP={'Classic combo':{vp:1,chai:1,chl:1},'Samosa duo':{vp:1,sam:1,chl:1},'Monsoon box':{vp:1,bhj:1,chai:1,chl:1},'Cool-down combo':{vp:1,chs:1,chl:1},'Corporate tea break':{vp:1,sam:1,chai:1,chl:1},'Winter wedding counter':{vp:1,chai:1,jal:1,chl:1}};
+function mbCalc(q,it,disc){let bill=0,cost=0;it.forEach(i=>{const n=q[i.id]||0;const pr=MB.price[i.id]!=null?MB.price[i.id]:i.pr,co=MB.cost[i.id]!=null?MB.cost[i.id]:i.co;bill+=n*pr;cost+=n*co});const net=bill*(1-disc/100);return {bill,net,cost,profit:net-cost,margin:net?(net-cost)/net*100:null}}
+function pairView(){
+  const PD=pairData();const it=mbItems();const cur=mbCalc(MB.qty,it,MB.disc);
+  const pr=Object.keys(MBP).map(k=>[k,mbCalc(MBP[k],it,MB.disc)]);
+  const priced=P.filter(p=>p.Grade==='A'&&p.Item_Group!=='Classic'&&/pav|vadi|bhaji|samosa|vada/i.test(p.Item)&&!/combo|3 pcs/i.test(p.Item)).sort((a,b)=>a.Price_INR-b.Price_INR);
+  const cm=med(classicA.map(p=>p.Price_INR));
+  const evCnt=PD.rows.filter(r=>r.evid>=2).length;
+  const bm=[150,250];const perG=cur.net;
+  const ctr=(i)=>`<input type="number" min="0" step="${i.s||1}" data-mb="${i.k}" data-id="${i.id}" value="${i.v}" style="width:${i.w||70}px">`;
+  const heat=s=>`background:color-mix(in srgb,var(--gA) ${s*16}%,transparent)`;
+  $('#main').innerHTML=`
+  <section class="sec"><h2>What pairs with vada pav?</h2><p class="lede">With only a handful of menus on record, a correlation coefficient would be noise. This tab instead counts <b>how many independent sources show each pairing</b> and shows the uncertainty. “Evidence types” is a plain count of four kinds of proof, not a weighted score. <b>No chai or drink price was captured in the platform menus, so drink prices below are examples.</b></p>
+   <div class="tiles">${tile('Add-ons with 2+ evidence types',evCnt,'of '+PD.rows.length+' candidates')}${tile('Most co-listed add-on','Samosa pav','4 of '+GUIDE_N+' vendors in a Mumbai guide')}${tile('Platform menus with prices',PD.vA,'vendors in this data')}${tile('Drink prices on record',0,'chai, chaas and soda are examples')}</div></section>
+  <section class="sec"><div class="card"><h3>Which add-ons do vendors actually list?</h3>${ex({what:"Shows the share of ${GUIDE_N} well-known Mumbai vendors, described in a Magicpin guide, that list each add-on, with a 95% range.",x:"Share of the ${GUIDE_N} guide vendors listing the item (line shows the range the true share could fall in)",y:"Add-on",res:"Samosa is listed by 4 of ${GUIDE_N}, bhajiya by 3, chai by 2; the ranges are wide because the sample is tiny",dec:"Offer the common add-ons (samosa pav, bhajiya) to match what customers see elsewhere; treat chai as a differentiator to test, not a proven seller."}).replace(/\$\{GUIDE_N\}/g,GUIDE_N)}<div class="cv tall"><canvas id="m1"></canvas></div><p class="small muted">The guide names add-ons for 8 of 10 vendors; an item not mentioned may still be sold. Source: Magicpin vada pav guide.</p></div></section>
+  <section class="sec"><h2>Evidence by add-on</h2><div class="card"><div class="tw">${tbl(['Add-on','Guide: vendors of '+GUIDE_N,'Platform menus: vendors of '+PD.vA,'Editorial pairing mentions','Event source mentions','Evidence types (0–4)','Grade A price'],PD.rows.map(r=>[`<b>${esc(r.k)}</b>`,r.g?r.g+' <span class="small muted">'+esc(r.gs)+'</span>':'0',r.pm,r.ed?r.ed+' <span class="small muted">'+esc(r.edn||'')+'</span>':'0',r.ev?r.ev+' <span class="small muted">'+esc(r.evs)+'</span>':'0','<b>'+r.evid+'</b>',r.pr==null?'<span class="muted small">none</span>':'₹'+num(r.pr,0)]),[2,5])}</div><p class="small muted" style="margin-top:8px">Editorial pairing counts only sources that name a drink or side as a match; snack lists are not counted. A Slurrp article on cutting chai and vada pav could not be opened.</p></div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>What add-ons cost today</h3>${ex({what:"Shows current delivery-platform prices (grade A) for add-ons and variants beside the classic vada pav.",x:"Price in rupees",y:"Item and vendor",res:`Classic median is ₹${num(cm,0)}; add-ons run from ₹${num(priced[0].Price_INR,0)} to ₹${num(priced[priced.length-1].Price_INR,0)}`,dec:"Price a combo so the add-on is a small step above the classic, not a second meal."})}<div class="cv tall"><canvas id="m2"></canvas></div></div>
+   <div class="card"><h3>Which items suit an event counter?</h3>${ex({what:"Scores each item from 1 (poor) to 5 (best) on six practical event criteria.",x:"Criteria: heat hold, speed, mess, veg friendliness, cost, counter fit",y:"Item",res:"Cold drinks, mini samosa and buttermilk score highest overall; misal pav, jalebi and bhajiya score lowest",dec:"Build the event menu around items that hold heat and serve fast, then add one fresh-fry hero item."})}<div class="tw">${tbl(['Item'].concat(SUITC).concat(['Total']),SUIT.map(r=>[esc(r[0])].concat(r.slice(1).map(s=>`<span style="display:block;padding:2px 6px;border-radius:4px;text-align:center;${heat(s)}">${s}</span>`)).concat(['<b>'+r.slice(1).reduce((a,b)=>a+b,0)+'</b>'])),[1,2,3,4,5,6,7])}</div><p class="small muted">These scores are my judgement of how each item behaves at a counter, not measured data. Test them in a trial service and change them.</p></div>
+  </section>
+  <section class="sec"><h2>Suggested combos to test</h2><p class="lede">Each is a hypothesis built from the evidence above. Run each for two weeks and compare how many bills include the add-on.</p>
+   <div class="card"><div class="tw">${tbl(['Combo','Items','Evidence','Best for'],[['Mumbai classic','Vada pav + cutting chai + fried chilli','Chai paired with vada pav in two editorial sources; 2 of 10 guide vendors list chai; no platform price on record','Morning and evening street traffic, offices'],['Samosa duo','Vada pav + samosa pav','Most listed add-on: 4 of 10 guide vendors and 3 platform menus','Delivery and event counters'],['Monsoon box','Vada pav + bhajiya pav + chai','Bhajiya listed by 3 of 10 guide vendors; one platform sells mirchi bhajiya pav; kanda bhaji tied to monsoon','Rainy-season evenings'],['Cool-down combo','Vada pav + buttermilk','One review says buttermilk “breaks the heat”','Summer, spicy-food customers'],['Misal meal','Vada pav + misal pav','2 of 10 guide vendors, 1 platform menu, 1 event source','Lunch, sit-down outlets'],['Winter wedding counter','Mini vada pav + chai + jalebi','Event source: hot jalebi with milk or rabri suits winter weddings','Winter weddings and parties']].map(r=>r.map(x=>'<span class="small">'+esc(x)+'</span>')))}</div></div></section>
+  <section class="sec"><h2>Menu builder: price a combo or an event menu</h2><p class="lede">Pick a preset, then edit quantities, prices and costs. <b>Prices from the data are grade A medians; every cost and any price marked “example” is a placeholder to replace.</b></p>
+   <div class="ctl">${Object.keys(MBP).map(k=>`<button class="${MB.preset===k?'':'ghost'}" data-pre="${k}">${esc(k)}</button>`).join('')}</div>
+   <div class="card"><div class="tw">${tbl(['Item','Per guest','Price (₹)','Cost (₹)','Source'],it.map(i=>[esc(i.n),ctr({k:'qty',id:i.id,v:MB.qty[i.id]||0,s:0.5,w:60}),ctr({k:'price',id:i.id,v:MB.price[i.id]!=null?MB.price[i.id]:i.pr}),ctr({k:'cost',id:i.id,v:MB.cost[i.id]!=null?MB.cost[i.id]:i.co,s:0.5}),'<span class="small muted">'+esc(i.src)+'</span>']))}</div>
+   <div class="ctl in" style="margin-top:10px"><div class="fld"><label for="mb_d">Combo discount (%)</label><input id="mb_d" data-mb="disc" type="number" min="0" max="60" value="${MB.disc}"></div><div class="fld"><label for="mb_g">Guests</label><input id="mb_g" data-mb="guests" type="number" min="1" value="${MB.guests}"></div></div>
+   <div class="tiles">${tile('Bill per guest','₹'+num(cur.net,0),'before discount ₹'+num(cur.bill,0))}${tile('Cost per guest','₹'+num(cur.cost,0))}${tile('Profit per guest','₹'+num(cur.profit,1),cur.margin==null?'':num(cur.margin,0)+'% margin')}${tile('Event quote','₹'+num(cur.net*MB.guests,0),MB.guests+' guests')}${tile('Event profit','₹'+num(cur.profit*MB.guests,0),'before staff and setup')}</div></div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Profit per guest by combo</h3>${ex({what:"Compares profit per guest for each preset menu using the prices and costs above.",x:"Profit per guest in rupees",y:"Preset menu",res:`Highest profit: ${esc(pr.slice().sort((a,b)=>b[1].profit-a[1].profit)[0][0])} at ₹${num(pr.slice().sort((a,b)=>b[1].profit-a[1].profit)[0][1].profit,1)} per guest`,dec:"Choose the combo with the best profit that still fits the event: heavy items earn more but serve slower."})}<div class="cv"><canvas id="m3"></canvas></div></div>
+   <div class="card"><h3>Event price check</h3>${ex({what:"Compares your per-guest bill with a published price range for street-food live counters.",x:"Rupees per guest",y:"Your menu against the benchmark",res:perG<bm[0]?`Your ₹${num(perG,0)} is below the ₹${bm[0]}–₹${bm[1]} range quoted for chaat counters (Pune caterers)`:perG<=bm[1]?`Your ₹${num(perG,0)} is inside the ₹${bm[0]}–₹${bm[1]} range`:`Your ₹${num(perG,0)} is above the ₹${bm[0]}–₹${bm[1]} range`,dec:"If you are far below, add items or a premium package; if far above, check the guest count and what the benchmark includes."})}<div class="cv"><canvas id="m4"></canvas></div><p class="small muted">Benchmark: Happiffie, Pune: street-food counters about ₹150–250 per guest for a 2–3 hour window, 75–100 guests minimum, one chef and one helper per station, replenishing every 45–60 minutes, about 2 hours of setup. It may include items and décor yours does not.</p></div>
+  </section>
+  <section class="sec"><h2>How to test a combo</h2><div class="card"><ol style="margin:0;padding-left:18px;line-height:1.7"><li>Pick one combo and keep everything else the same for two weeks.</li><li>Count bills with the add-on divided by all bills. This is the attach rate.</li><li>Compare profit per bill with and without the combo, using real costs.</li><li>Keep the combo only if the extra profit from more add-ons beats the discount you gave.</li><li>Repeat with the next combo; run chai on its own for two weeks first because no price is on record.</li></ol></div></section>
+  <section class="sec"><h2>Sources</h2><div class="card"><ul style="margin:0;padding-left:18px;line-height:1.7"><li><a href="https://magicpin.in/blog/vada-pav/" target="_blank" rel="noopener">Magicpin vada pav guide: add-ons for 10 Mumbai vendors</a></li><li><a href="https://www.freepressjournal.in/lifestyle/mumbais-top-10-street-foods-to-savour-for-breakfast-how-many-of-these-budget-friendly-dishes-have-you-tried" target="_blank" rel="noopener">Free Press Journal: Mumbai breakfast street foods, vada pav with cutting chai</a></li><li><a href="https://theinfatuation.com/mumbai/reviews/aram-vada-pav" target="_blank" rel="noopener">The Infatuation: Aram Vada Pav, buttermilk</a></li><li><a href="https://www.indiatodayne.in/visualstories/webstories/iconic-mumbai-street-snacks-to-enjoy-for-evening-tea-time-255262-14-08-2025" target="_blank" rel="noopener">India Today NE: Mumbai evening tea-time snacks</a></li><li><a href="https://www.wedmegood.com/blog/forget-the-buffet-system-have-these-live-counter-stations-that-your-guests-will-love" target="_blank" rel="noopener">WedMeGood: live counter stations</a></li><li><a href="https://www.happiffie.com/pune/interactive-live-food-counter-experiences" target="_blank" rel="noopener">Happiffie: live counter pricing and set-up (Pune)</a></li></ul><p class="small muted" style="margin-top:8px">The combo-meal statistics I found (Coca-Cola, 2015) describe US fast-food burgers, so they are not used here. Prices from delivery platforms run higher than street prices.</p></div></section>
+  <section class="sec"><div class="caution"><b>Read with care.</b> Counts come from small samples and are not demand. Costs, drink prices and suitability scores are placeholders or judgement. Combos are hypotheses until you test them.</div></section>`;
+  const y=window.scrollY;
+  document.querySelectorAll('#main [data-mb]').forEach(e=>e.addEventListener('change',ev=>{const k=ev.target.dataset.mb,id=ev.target.dataset.id,n=parseFloat(ev.target.value);if(!(n>=0))return;
+    if(k==='qty'){MB.qty[id]=n;MB.preset=''}else if(k==='price')MB.price[id]=n;else if(k==='cost')MB.cost[id]=n;else MB[k]=n;render();window.scrollTo(0,y)}));
+  document.querySelectorAll('#main [data-pre]').forEach(b=>b.addEventListener('click',e=>{MB.qty=Object.assign({},MBP[e.target.dataset.pre]);MB.preset=e.target.dataset.pre;render();window.scrollTo(0,y)}));
+  const WH={id:'whisk',afterDatasetsDraw(ch,_a,o){if(!o||!o.ci)return;const{ctx,scales:s}=ch,m=ch.getDatasetMeta(0);ctx.save();ctx.strokeStyle=css('--ink');ctx.lineWidth=2;o.ci.forEach((c,i)=>{const b=m.data[i];if(!b)return;const x0=s.x.getPixelForValue(c[0]*100),x1=s.x.getPixelForValue(c[1]*100);ctx.beginPath();ctx.moveTo(x0,b.y);ctx.lineTo(x1,b.y);ctx.moveTo(x0,b.y-4);ctx.lineTo(x0,b.y+4);ctx.moveTo(x1,b.y-4);ctx.lineTo(x1,b.y+4);ctx.stroke()});ctx.restore()}};
+  const gr=PD.rows.filter(r=>r.k!=='Chaat counter (bhel, pani puri, sev puri)'&&r.k!=='Jalebi (winter)');
+  mk('m1',{type:'bar',data:{labels:gr.map(r=>short(r.k,34)+' ('+r.g+'/'+GUIDE_N+')'),datasets:[{data:gr.map(r=>r.g/GUIDE_N*100),backgroundColor:css('--accent'),borderRadius:3,maxBarThickness:18}]},plugins:[WH],options:{indexAxis:'y',plugins:{whisk:{ci:gr.map(r=>wil(r.g,GUIDE_N))}},scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'}},y:{ticks:{autoSkip:false}}}}},'Share of guide vendors listing the item (line = 95% range)','Add-on (count of 10)');
+  mk('m2',{type:'bar',data:{labels:['Classic vada pav (median)'].concat(priced.map(p=>short(p.Item,22)+' · '+short(p.Business_Name,14))),datasets:[{data:[cm].concat(priced.map(p=>p.Price_INR)),backgroundColor:[css('--gA')].concat(priced.map(()=>css('--gB'))),borderRadius:3,maxBarThickness:18}]},options:{indexAxis:'y',scales:{x:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}},'Price (₹), grade A','Item · vendor');
+  mk('m3',barH(pr.map(p=>p[0]),pr.map(p=>+p[1].profit.toFixed(1)),css('--gA'),{scales:{x:{ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}),'Profit per guest (₹)','Preset menu');
+  mk('m4',{type:'bar',data:{labels:['Benchmark low','Benchmark high','Your menu'],datasets:[{data:[bm[0],bm[1],+perG.toFixed(0)],backgroundColor:[css('--gB'),css('--gB'),css('--accent')],borderRadius:3}]},options:{scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v}}}}},'Menu','Rupees per guest');
+}
+
+function dataTab(){
+  const q=filter.toLowerCase();
+  const rows=V.filter(v=>!q||(v.Business_Name+' '+v.Locality+' '+v.Jurisdiction+' '+(v.Address_Best||'')).toLowerCase().includes(q));
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Download the data</h2><p class="lede">The Excel workbook has every sheet behind this dashboard: vendors, ratings, prices, coordinates, a change log and the method notes. It keeps live formulas.</p>
+   <div class="ctl"><button id="dx">Download Excel workbook</button><button id="dc" class="ghost">Download vendor table (CSV)</button><span class="muted small" id="dmsg"></span></div></section>
+  <section class="sec"><h2>Vendor table</h2>
+   <div class="ctl"><label for="q">Search</label><input id="q" type="search" value="${esc(filter)}" placeholder="Vendor, locality or address"><span class="muted small">${rows.length} of ${N}</span></div>
+   <div class="card"><div class="tw" style="max-height:560px;overflow:auto">${tbl(['ID','Vendor','Locality','Jurisdiction','Address','Check','Rating','Reviews','Classic ₹','Grade','Evidence'],rows.map(v=>[`<span class="mono">${esc(v.Vendor_ID)}</span>`,esc(v.Business_Name),esc(v.Locality),esc(v.Jurisdiction),'<span class="small">'+esc(v.Address_Best)+'</span>',pill(v.Address_Check==='Not re-checked'?'D':v.Address_Check).replace('>D<','>Not re-checked<'),v.Master_Rating==null?null:num(v.Master_Rating,1),num(v.Max_Review_Count||null),v.Best_Price==null?null:num(v.Best_Price,0),v.Best_Price_Grade?pill(v.Best_Price_Grade):null,pill(v.Evidence_Tier)]),[6,7,8])}</div></div></section>
+  <section class="sec"><h2>Method and limits</h2><div class="card small">
+   <p><b>Sources.</b> Public listing pages and food articles, gathered 24–25 Oct 2026. Every changed value has its source URL in the workbook's Change Log.</p>
+   <p><b>Price grades.</b> A current platform-listed menu price. B recent in-store price quoted by a reviewer or article. C guide or press price from 2026. D older than 2026. Benchmarks use A only.</p>
+   <p><b>Coordinates.</b> Recorded only where a listing states them. Nothing was estimated or geocoded.</p>
+   <p><b>Closed or moved.</b> Anand Stall was reported demolished by the BMC in March 2026, and one listing shows Parleshwar Vada Pav Samrat as temporarily closed for dining. Both remain in the data with flags.</p>
+   <p><b>Opening hours.</b> Taken from listing text and parsed into opening and closing times. Where listings disagree, the first stated time is used and the row is marked. Weekday hours are assumed; Sunday differences are not modelled.</p>
+   <p><b>Not done.</b> No field audit, no review-text analysis, no branch-by-branch list for Jumbo King or Goli, and platform menus were only partly reachable, so most classic prices are still unverified.</p></div></section>`;
+  $('#q').addEventListener('input',e=>{filter=e.target.value;const p=e.target.selectionStart;dataTab();const n=$('#q');n.focus();n.setSelectionRange(p,p)});
+  $('#dx').addEventListener('click',()=>save('Mumbai_Vada_Pav_Dashboard.xlsx',()=>{const b=atob(XLSX_B64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}));
+  $('#dc').addEventListener('click',()=>save('Mumbai_Vada_Pav_Vendors.csv',()=>{const ks=Object.keys(V[0]);const e=x=>{x=x==null?'':String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};return [ks.join(',')].concat(V.map(v=>ks.map(k=>e(v[k])).join(','))).join('\n')}));
+}
+async function save(name,make){
+  const m=$('#dmsg');
+  try{
+    if(typeof claude!=='undefined'&&claude.use){const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:make()});m.textContent='Saved '+name;return}}
+    const d=make();const b=new Blob([d],{type:name.endsWith('.csv')?'text/csv':'application/octet-stream'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);m.textContent='Saved '+name}
+  catch(e){m.textContent=e&&e.code==='declined'?'Save cancelled.':'Could not save the file here.'}}
+
+
+const QLINES={id:'qlines',afterDatasetsDraw(ch,_a,o){if(!o||o.x==null)return;const{ctx,chartArea:a,scales:s}=ch;ctx.save();ctx.strokeStyle=css('--muted');ctx.setLineDash([5,4]);ctx.lineWidth=1;
+  const x=s.x.getPixelForValue(o.x),y=s.y.getPixelForValue(o.y);ctx.beginPath();ctx.moveTo(x,a.top);ctx.lineTo(x,a.bottom);ctx.moveTo(a.left,y);ctx.lineTo(a.right,y);ctx.stroke();ctx.restore()}};
+const LABELS={id:'blabels',afterDatasetsDraw(ch){const{ctx}=ch;ctx.save();ctx.fillStyle=css('--ink');ctx.font='10px '+css('--f-body');ctx.textBaseline='middle';
+  ch.data.datasets.forEach((d,i)=>{ch.getDatasetMeta(i).data.forEach((p,j)=>{const r=d.data[j];if(r&&r.lab)ctx.fillText(r.lab,p.x+(r.r||6)+3,p.y)})});ctx.restore()}};
+const st=(t,c)=>`<span class="pill p-${c}">${esc(t)}</span>`;
+const VLINE={id:'vline',afterDatasetsDraw(ch,_a,o){if(!o||o.x==null)return;const{ctx,chartArea:a,scales:s}=ch;const x=s.x.getPixelForValue(o.x);ctx.save();ctx.strokeStyle=css('--bad');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,a.top);ctx.lineTo(x,a.bottom);ctx.stroke();ctx.fillStyle=css('--bad');ctx.font='600 11px '+css('--f-body');ctx.fillText('Your price ₹'+o.x,Math.min(x+4,a.right-80),a.top+11);ctx.restore()}};
+function posData(){return V.filter(v=>v.Best_Price!=null&&v.Best_Price_Grade!=='D'&&(scope==='__all'||v.Locality===scope)).sort((a,b)=>a.Best_Price-b.Best_Price)}
+function posText(){const d=posData();if(!d.length)return 'No competitor prices recorded for this scope';const m=med(d.map(v=>v.Best_Price));const diff=(myPrice-m)/m;return `₹${myPrice} is ${Math.abs(diff)<0.05?'about level with':diff<0?Math.round(-diff*100)+'% below':Math.round(diff*100)+'% above'} the median of ₹${num(m,1)} (${d.length} outlets)`}
+function posTiles(){const d=posData();if(!d.length)return tile('Competitor prices','0','none recorded');const p=d.map(v=>v.Best_Price);const below=p.filter(x=>x<myPrice).length;return tile('Median','₹'+num(med(p),1),'n = '+p.length)+tile('Range','₹'+Math.min(...p)+'–₹'+Math.max(...p))+tile('Cheaper than you',below,'of '+p.length)+tile('Your rank',(below+1)+' of '+(p.length+1),'1 = lowest price')}
+function pos(){const d=posData();mk('c4',{type:'bar',data:{labels:d.map(v=>short(v.Business_Name,26)),datasets:[{data:d.map(v=>v.Best_Price),backgroundColor:d.map(v=>({A:css('--gA'),B:css('--gB'),C:css('--gC')}[v.Best_Price_Grade])),borderRadius:3,maxBarThickness:20}]},plugins:[VLINE],
+   options:{indexAxis:'y',plugins:{vline:{x:myPrice}},scales:{x:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}},'Classic price (₹) · green = grade A, blue = B, amber = C','Competitor outlet')}
+function where(){
+  const by={};V.forEach(v=>{(by[v.Locality]=by[v.Locality]||[]).push(v)});
+  const all=Object.entries(by).map(([l,a])=>{const pr=a.filter(v=>v.Best_Price!=null&&v.Best_Price_Grade!=='D').map(v=>v.Best_Price);const rt=a.map(v=>v.Master_Rating).filter(x=>x!=null);
+    return {l,n:a.length,ev:sum(a.map(v=>v.Evidence_Points))/a.length,pn:pr.length,pm:med(pr),rt:rt.length?sum(rt)/rt.length:null,rev:sum(a.map(v=>v.Max_Review_Count||0)),jur:a[0].Jurisdiction}});
+  if(!compLoc)compLoc=(all.slice().sort((a,b)=>b.n-a.n)[0]||{}).l||'';
+  const cl=compLoc;const comp=V.filter(v=>v.Locality===cl).sort((a,b)=>(b.Max_Review_Count||0)-(a.Max_Review_Count||0));
+  const L=all.filter(x=>x.n>=minRec).sort((a,b)=>b.n-a.n||b.ev-a.ev);
+  const step=x=>x.n<=2&&x.ev<2.5?['Thin research: field-check first','D']:x.pn===0?['Competitors known, prices missing','C']:x.n>=4?['Crowded in records: study competitors','B']:['Candidate for a site visit','A'];
+  const mx=med(L.map(x=>x.n)),my=med(L.map(x=>x.ev));
+  const bub=L.map(x=>({x:x.n,y:+x.ev.toFixed(2),r:Math.max(5,Math.min(26,3+Math.sqrt(x.rev)/6)),lab:short(x.l,22),n:x.l,rev:x.rev,st:step(x)[0]}));
+  const pl=L.filter(x=>x.pn>0).sort((a,b)=>a.pm-b.pm);
+  // price vs rating
+  const plats={};R.forEach(r=>{if(r.Rating!=null&&r.Review_Count!=null){plats[r.Platform]=(plats[r.Platform]||0)+1}});
+  const popt=Object.entries(plats).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>=3).map(x=>x[0]);
+  if(selPlat!=='__any'&&!popt.includes(selPlat))selPlat='__any';
+  const pts=[];V.forEach(v=>{if(v.Best_Price==null||v.Best_Price_Grade==='D')return;const rs=R.filter(r=>r.Vendor_ID===v.Vendor_ID&&r.Rating!=null&&r.Review_Count!=null&&(selPlat==='__any'||r.Platform===selPlat)).sort((a,b)=>b.Review_Count-a.Review_Count);if(!rs.length)return;const r=rs[0];
+    pts.push({x:v.Best_Price,y:r.Rating,r:Math.max(5,Math.min(28,3+Math.sqrt(r.Review_Count)/2.2)),n:v.Business_Name,loc:v.Locality,plat:r.Platform,rc:r.Review_Count,ver:v.Verification,g:v.Best_Price_Grade,lab:short(v.Business_Name,18)})});
+  const px=med(pts.map(p=>p.x)),py=med(pts.map(p=>p.y));
+  // menu matrix
+  const mg=['Classic','Butter','Cheese','Jain','Schezwan','Peri peri','Tandoori','Mayo','Kanda chura','Other vada pav variant','Combo / multi-piece','Other snack'];
+  const M=mg.map(g=>{const rows=P.filter(p=>p.Item_Group===g&&p.Grade!=='D'&&p.Vendor_ID);const ids=new Set(rows.map(p=>p.Vendor_ID));const pr=rows.map(p=>p.Price_INR);return [g,ids.size,med(pr),pr.length?Math.min(...pr):null,pr.length?Math.max(...pr):null,pr.length]}).filter(m=>m[5]>0).sort((a,b)=>b[1]-a[1]||b[5]-a[5]);
+  const Q=[['Which localities should I investigate first?','Partly','Coverage, research confidence and prices are on this page. Footfall and rent are not in the data.'],
+   ['Typical classic price in each shortlisted locality?','Partly','Only localities with a price are charted, mostly one outlet each. Collect more.'],
+   ['Which vendors are my most relevant competitors?','Partly','Ratings and review counts are on Vendor comparison. Queue length and sales are unknown.'],
+   ['What price position should I test?','Partly','City sample median is a guide; local benchmarks are missing for most localities.'],
+   ['Which menu items should I launch with?','Partly','The menu matrix shows what competitors list, not what customers want.'],
+   ['Daily sales needed to break even?','Tool on Break-even tab','Enter your own rent, staff, ingredient cost and price; defaults are examples.'],
+   ['Which outlet format fits the budget?','Needs your inputs','Needs your budget and real rent quotes.'],
+   ['Demand at different times of day?','Needs field work','Needs footfall counts at each candidate site.'],
+   ['How sensitive is profit to price, sales and cost?','Tool on Break-even tab','The tornado chart shows this once you enter real cost figures.'],
+   ['What must I verify before investing?','Partly','The queue on Data quality lists the gaps; add footfall, rent and licences.']];
+  $('#main').innerHTML=`
+  <section class="sec"><h2>Where should I open?</h2><p class="lede">This page shows where the research is thin or crowded, not where demand is highest. Footfall, rent and sales are not in the data, so none of this proves a good site. Use it to choose which localities to visit and count footfall in first.</p>
+   <div class="ctl"><label for="mr">Show localities with at least</label><select id="mr">${[1,2,3,4].map(n=>`<option value="${n}" ${n===minRec?'selected':''}>${n} record${n>1?'s':''}</option>`).join('')}</select><span class="muted small">${L.length} of ${all.length} localities shown</span></div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Coverage vs research confidence by locality</h3>${ex({what:"Places each locality by how many competitors were found and how well documented they are; bubble size is review activity, not demand.",x:"Number of outlet records found",y:"Average evidence points (0–7)",res:`${L.filter(x=>x.n<=mx&&x.ev<=my).length} localities are below both medians (few records, thin evidence)`,dec:"Send field research to thin, low-record localities first; study well-documented, crowded ones as competitor benchmarks."})}<div class="cv tall"><canvas id="c1"></canvas></div>
+    <p class="muted small"><b>Bottom-left</b>: under-researched, not necessarily uncontested. <b>Top-right</b>: well-documented and competitive.</p></div>
+   <div class="card"><h3>Locality shortlist</h3><div style="max-height:470px;overflow:auto">${tbl(['Locality','Records','Evidence','Prices','Median ₹','Next step'],L.map(x=>[esc(x.l),x.n,num(x.ev,1),x.pn,x.pm==null?null:num(x.pm,0),st(step(x)[0],step(x)[1])]),[1,2,3,4])}</div>
+    <p class="muted small">Prices count grade A–C observations. Median ₹ appears where at least one exists.</p></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>Price vs rating</h3><div class="ctl"><label for="pp">Rating source</label><select id="pp"><option value="__any" ${selPlat==='__any'?'selected':''}>Most-reviewed rating per vendor</option>${popt.map(p=>`<option ${p===selPlat?'selected':''}>${esc(p)}</option>`).join('')}</select><span class="muted small">${pts.length} vendors have both</span></div>
+    ${ex({what:"Tests whether higher-priced vendors are also rated higher, and where gaps in the market might be.",x:"Classic vada pav price in rupees (open ring = not a current platform price)",y:"Rating from the selected source",res:`${pts.length} vendors plotted; median price ₹${num(px,0)}, median rating ${num(py,1)}`,dec:"Pick the quadrant you want to compete in, then visit vendors there to find out why they sit where they do."})}<div class="cv tall"><canvas id="c2"></canvas></div></div>
+   <div class="card"><h3>How to read the four groups</h3>${tbl(['Group','Reading'],[['Lower price, higher rating','Possible value leaders to study in person'],['Higher price, higher rating','Possible premium positioning'],['Lower price, lower rating','Price competition without a quality signal'],['Higher price, lower rating','Weaker position, or a thin review sample']].map(r=>[esc(r[0]),esc(r[1])]))}
+    <p class="muted small" style="margin-top:10px">With ${pts.length} points, treat the groups as questions to test on site, not findings.</p></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>Median classic price by locality</h3>${ex({what:"Compares typical classic prices across localities that have at least one price.",x:"Median classic price in rupees (grades A–C mixed)",y:"Locality and number of price observations (n)",res:pl.length?`Prices run from ₹${num(pl[0].pm,0)} (${esc(pl[0].l)}) to ₹${num(pl[pl.length-1].pm,0)} (${esc(pl[pl.length-1].l)})`:'No prices yet',dec:"Look for localities where the price is high but rating coverage is good to test a premium; most bars rest on one outlet, so confirm on site."})}<div class="cv"><canvas id="c3"></canvas></div></div>
+   <div class="card"><h3>Menu matrix</h3>${ex({what:"Shows which items competitors list and at what price.",x:"Table columns: vendors listing the item, median price, range, observations",y:"Item group",res:M.length?`${esc(M[0][0])} is listed by the most vendors (${M[0][1]})`:'',dec:"Launch with items most competitors list, then test one or two variants. Listing frequency is not demand."})}${tbl(['Item group','Vendors','Median ₹','Range ₹','Obs.'],M.map(m=>[esc(m[0]),m[1],num(m[2],0),num(m[3])+(m[3]===m[4]?'':'–'+num(m[4])),m[5]]),[1,2,3,4])}</div>
+  </section>
+  <section class="sec"><h2>Competitor view for one locality</h2>
+   <div class="ctl"><label for="cl">Locality</label><select id="cl">${all.map(x=>x.l).sort().map(l=>`<option ${l===cl?'selected':''}>${esc(l)}</option>`).join('')}</select><span class="muted small">${comp.length} record${comp.length===1?'':'s'}, most reviewed first</span></div>
+   <div class="card">${tbl(['Vendor','Rating','Reviews','Source','Classic ₹','Grade','Evidence','Flag'],comp.map(v=>[esc(v.Business_Name),v.Master_Rating==null?null:num(v.Master_Rating,1),num(v.Max_Review_Count||null),'<span class="small">'+esc(short(v.Master_Rating_Platform||'',24))+'</span>',v.Best_Price==null?null:num(v.Best_Price,0),v.Best_Price_Grade?pill(v.Best_Price_Grade):null,pill(v.Evidence_Tier),v.Status_Flag?'<span class="small">'+esc(short(v.Status_Flag,40))+'</span>':null]),[1,2,4])}</div></section>
+  <section class="sec"><h2>Price position test</h2><p class="lede">Enter a price you are thinking of and see where it sits against recorded competitor prices.</p>
+   <div class="ctl in"><div class="fld"><label for="mp">Your price (₹)</label><input id="mp" type="number" min="1" step="1" value="${myPrice}"></div><div class="fld"><label for="sc">Compare with</label><select id="sc"><option value="__all" ${scope==='__all'?'selected':''}>All localities</option>${all.filter(x=>x.pn>0).map(x=>x.l).sort().map(l=>`<option ${l===scope?'selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
+   <div class="grid2"><div class="card"><h3>Your price against competitors</h3>${ex({what:"Shows each recorded competitor price with your price as a vertical line.",x:"Classic price in rupees (grades A–C)",y:"Competitor outlet",res:posText(),dec:"If you plan to charge below the median, check costs; if above, you need a reason customers will accept, such as size or ingredients."})}<div class="cv tall"><canvas id="c4"></canvas></div></div>
+   <div class="card"><h3>Benchmark</h3><div class="tiles">${posTiles()}</div><p class="muted small" style="margin-top:10px">Grade A–C prices only. Many are delivery-platform prices, which tend to sit above street prices.</p></div></div></section>
+  <section class="sec"><h2>The ten questions, and what this dashboard can answer</h2><div class="card">${tbl(['Question','Status','Why'],Q.map(q=>[esc(q[0]),st(q[1],q[1]==='Partly'?'C':q[1].startsWith('Tool')?'B':'D'),'<span class="small">'+esc(q[2])+'</span>']))}</div></section>`;
+  $('#cl').addEventListener('change',e=>{compLoc=e.target.value;render()});$('#mp').addEventListener('change',e=>{const n=parseFloat(e.target.value);if(n>0)myPrice=n;render()});$('#sc').addEventListener('change',e=>{scope=e.target.value;render()});
+  $('#mr').addEventListener('change',e=>{minRec=+e.target.value;render()});$('#pp').addEventListener('change',e=>{selPlat=e.target.value;render()});
+  mk('c1',{type:'bubble',data:{datasets:[{data:bub,backgroundColor:css('--accent')+'99',borderColor:css('--accent'),borderWidth:1}]},plugins:[QLINES,LABELS],
+    options:{plugins:{qlines:{x:mx,y:my},tooltip:{callbacks:{label:c=>{const r=c.raw;return [r.n,r.x+' records · evidence '+r.y,'reviews seen: '+num(r.rev),r.st]}}}},scales:{x:{beginAtZero:true,title:{display:true,text:'Records found'},ticks:{precision:0}},y:{min:0,max:7,title:{display:true,text:'Average evidence points'}}},layout:{padding:{right:60}}}});
+  const col={A:css('--gA'),B:css('--gB'),C:css('--gC')};
+  mk('c2',{type:'bubble',data:{datasets:['A','B','C'].map(g=>({label:'Grade '+g,data:pts.filter(p=>p.g===g),backgroundColor:col[g]+(g==='A'?'AA':'00'),borderColor:col[g],borderWidth:2}))},plugins:[QLINES,LABELS],
+    options:{plugins:{legend:{display:true},qlines:{x:px,y:py},tooltip:{callbacks:{label:c=>{const r=c.raw;return [r.n+' · '+r.loc,'₹'+r.x+' (grade '+r.g+') · rating '+r.y,r.plat+' · '+num(r.rc)+' reviews',r.ver]}}}},scales:{x:{title:{display:true,text:'Classic vada pav price (₹)'},ticks:{callback:v=>'₹'+v}},y:{title:{display:true,text:'Rating'},min:3.5,max:5}},layout:{padding:{right:80}}}});
+  mk('c3',barH(pl.map(x=>short(x.l,24)+' (n='+x.pn+')'),pl.map(x=>x.pm),css('--gA'),{scales:{x:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},y:{ticks:{autoSkip:false}}}}),'Median price (₹)','Locality (n = observations)');
+  pos();
+}
+
+const profit=(o,u)=>(o.price-o.ing-o.vr)*u*o.days-(o.rent+o.staff+o.fixed);
+function brk(){
+  const o=B,cu=o.price-o.ing-o.vr,fx=o.rent+o.staff+o.fixed;
+  const be=cu>0?fx/(cu*o.days):null,cap=o.cap*o.hours,pm=profit(o,o.units);
+  const fld=(k,l,s)=>`<div class="fld"><label for="b_${k}">${l}</label><input id="b_${k}" data-k="${k}" type="number" min="0" step="${s||1}" value="${o[k]}"></div>`;
+  const beTxt=be==null?'Price does not cover variable cost, so no volume breaks even':`${num(Math.ceil(be),0)} per day (${num(be*o.days,0)} per month)`+(be>cap?`, above the ${num(cap,0)} per day capacity`:'');
+  const pr=[o.price-5,o.price,o.price+5].filter(p=>p>0);const mxU=Math.max(cap,o.units,be||0)*1.1;const us=Array.from({length:13},(_,i)=>Math.round(mxU*i/12));
+  const sens=[['Price',{price:o.price*.9},{price:o.price*1.1}],['Ingredient cost',{ing:o.ing*.9},{ing:o.ing*1.1}],['Daily units',{units:o.units*.9},{units:o.units*1.1}],['Rent',{rent:o.rent*.9},{rent:o.rent*1.1}],['Staff cost',{staff:o.staff*.9},{staff:o.staff*1.1}]].map(s=>({n:s[0],lo:profit({...o,...s[1]},s[1].units||o.units)-pm,hi:profit({...o,...s[2]},s[2].units||o.units)-pm})).sort((a,b)=>Math.abs(b.hi-b.lo)-Math.abs(a.hi-a.lo));
+  const top=sens[0];const tp=o.m<100?(o.ing+o.vr)/(1-o.m/100):null;const sepP=cu+(o.cp-o.cc),cbP=o.combo-o.ing-o.vr-o.cc;
+  $('#main').innerHTML=`<section class="sec"><h2>Break-even and profit sensitivity</h2><p class="lede"><b>Every starting number below is an example, not research data.</b> Replace them with your own price, costs and rent quotes. Nothing here is saved or sent anywhere.</p>
+  <div class="card"><div class="ctl in" style="flex-wrap:wrap">${fld('price','Selling price (₹)')}${fld('ing','Ingredient cost per unit (₹)',0.5)}${fld('vr','Packaging and other per-unit cost (₹)',0.5)}${fld('rent','Rent per month (₹)',1000)}${fld('staff','Staff per month (₹)',1000)}${fld('fixed','Other fixed per month (₹)',500)}${fld('days','Open days per month')}${fld('units','Expected units per day',10)}${fld('cap','Units you can make per hour')}${fld('hours','Selling hours per day')}${fld('m','Target margin on price (%)')}${fld('cp','Chai or add-on price (₹)')}${fld('cc','Chai or add-on cost (₹)',0.5)}${fld('combo','Combo price: vada pav + add-on (₹)')}</div>
+  <div class="tiles">${tile('Profit per unit','₹'+num(cu,1),'before fixed costs')}${tile('Margin',o.price>0?num(cu/o.price*100,0)+'%':'–','of price')}${tile('Break-even per day',be==null?'None':num(Math.ceil(be),0),'units')}${tile('Monthly profit','₹'+num(pm,0),'at '+num(o.units,0)+' per day')}${tile('Capacity per day',num(cap,0),o.units>cap?'target exceeds capacity':'units')}</div></div></section>
+  <section class="sec grid2">
+   <div class="card"><h3>Profit at different daily sales</h3>${ex({what:"Shows monthly profit as daily sales rise, at your price and ₹5 either side.",x:"Units sold per day",y:"Monthly profit in rupees (below zero is a loss)",res:'Break-even: '+beTxt,dec:"Decide the minimum daily sales you need before signing a lease, and whether a ₹5 price change moves that line enough to matter."})}<div class="cv tall"><canvas id="b1"></canvas></div></div>
+   <div class="card"><h3>Break-even sales if ingredient costs change</h3>${ex({what:"Shows how daily sales needed to break even rise as ingredients get dearer.",x:"Ingredient cost per unit in rupees",y:"Units per day needed to break even",res:be==null?'Not reachable at the current price':`At ₹${o.ing} you need ${num(Math.ceil(be),0)} per day; the dashed line is your ${num(cap,0)} per day capacity`,dec:"If the line crosses capacity at a cost you could realistically face, raise the price or find cheaper supply before opening."})}<div class="cv tall"><canvas id="b2"></canvas></div></div>
+  </section>
+  <section class="sec grid2">
+   <div class="card"><h3>Price needed for your target margin</h3>${ex({what:"Works out the lowest price that gives the margin you want after ingredient and packaging cost.",x:"Not a chart: inputs are your costs and target margin",y:"Price in rupees",res:`To earn ${o.m}% on each sale you need ₹${num(tp,1)}; you plan ₹${o.price} (${num(cu/o.price*100,0)}% now)`,dec:"If the needed price is above what local competitors charge, cut cost per unit or accept a lower margin."})}
+    <div class="tiles">${tile('Needed price','₹'+num(tp,1),'for '+o.m+'% margin')}${tile('Your price','₹'+o.price,o.price>=tp?'meets target':'below target')}</div>
+    <h3 style="margin-top:14px">If ingredient costs rise</h3>${tbl(['Cost rise','Cost per unit','Margin','Break-even per day'],[0,10,20,30].map(p=>{const c=o.ing*(1+p/100),k=o.price-c-o.vr;return ['+'+p+'%','₹'+num(c,1),num(k/o.price*100,0)+'%',k>0?num(Math.ceil(fx/(k*o.days)),0):'None']}),[1,2,3])}</div>
+   <div class="card"><h3>Does a combo help?</h3>${ex({what:"Compares selling a vada pav and an add-on separately with selling them as one combo.",x:"Not a chart: inputs are your combo and add-on prices and costs",y:"Profit per customer in rupees",res:`Separate ₹${num(sepP,1)} per customer; combo ₹${num(cbP,1)} (${cbP>=sepP?'+':''}${num(cbP-sepP,1)})`,dec:"A combo only helps if it makes customers buy the add-on they would not buy alone; otherwise it just gives away margin."})}
+    <div class="tiles">${tile('Separate',"₹"+num(o.price+o.cp,0),'bill')}${tile('Combo','₹'+o.combo,'bill')}${tile('Profit, separate','₹'+num(sepP,1))}${tile('Profit, combo','₹'+num(cbP,1))}</div></div>
+  </section>
+  <section class="sec"><div class="card"><h3>What moves profit most</h3>${ex({what:"Shows the change in monthly profit if each input is 10% lower or 10% higher.",x:"Change in monthly profit in rupees versus your current case",y:"Input that changes by 10%",res:`${top.n} matters most: a 10% swing moves monthly profit by about ₹${num(Math.abs(top.hi-top.lo)/2,0)} each way`,dec:"Spend your effort verifying the top input first, such as sales counts or the price, before the smaller ones."})}<div class="cv"><canvas id="b3"></canvas></div></div></section>`;
+  document.querySelectorAll('#main input[data-k]').forEach(i=>i.addEventListener('change',e=>{const n=parseFloat(e.target.value);if(!(n>=0))return;B[e.target.dataset.k]=n;render()}));
+  const cols=[css('--gB'),css('--accent'),css('--gC')];
+  mk('b1',{type:'line',data:{labels:us,datasets:pr.map((p,i)=>({label:'₹'+p,data:us.map(u=>profit({...o,price:p},u)),borderColor:p===o.price?css('--accent'):cols[i%3],borderWidth:p===o.price?3:1.5,pointRadius:0,tension:0}))},options:{plugins:{legend:{display:true}},scales:{y:{ticks:{callback:v=>'₹'+num(v,0)}}}}},'Units per day','Monthly profit (₹)');
+  const ic=Array.from({length:13},(_,i)=>+(o.ing*0.6+o.ing*0.1*i).toFixed(2));
+  mk('b2',{type:'line',data:{labels:ic.map(c=>'₹'+c),datasets:[{label:'Break-even units per day',data:ic.map(c=>{const k=o.price-c-o.vr;return k>0?+(fx/(k*o.days)).toFixed(1):null}),borderColor:css('--accent'),borderWidth:3,pointRadius:2},{label:'Capacity per day',data:ic.map(()=>cap),borderColor:css('--bad'),borderDash:[6,4],borderWidth:1.5,pointRadius:0}]},options:{plugins:{legend:{display:true}}}},'Ingredient cost per unit (₹)','Break-even units per day');
+  mk('b3',{type:'bar',data:{labels:sens.map(s=>s.n),datasets:[{label:'10% lower',data:sens.map(s=>Math.round(s.lo)),backgroundColor:css('--gB')},{label:'10% higher',data:sens.map(s=>Math.round(s.hi)),backgroundColor:css('--gC')}]},options:{indexAxis:'y',plugins:{legend:{display:true}},scales:{x:{ticks:{callback:v=>'₹'+num(v,0)}}}}},'Change in monthly profit (₹)','Input changed by 10%');
+}
+const VIEWS={answers,hours:hoursView,digital:digitalView,plan:planView,pair:pairView,overview,compare,where,break:brk,price,geo,quality,data:dataTab};
+function current(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'answers'}
+function render(){killCharts();const t=current();
+  $('#nav').innerHTML=TABS.map(x=>`<a href="#${x[0]}" ${x[0]===t?'aria-current="page"':''}>${x[1]}</a>`).join('');
+  VIEWS[t]();}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(current()!=='data')render()})}catch(e){}
+new MutationObserver(()=>{if(current()!=='data')render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+render();
+</script>
+
+</body></html>
