@@ -77,6 +77,33 @@ Small samples, delivery-platform prices that run above street prices, ratings fr
 
 Facts (names, addresses, prices, ratings, hours) were collected by hand from publicly viewable listings, guides and press, with source links kept per observation. No personal data is included: business phone numbers are not published here. This is independent research, not affiliated with any vendor or platform. Verify before relying on any record.
 
+<img width="1650" height="930" alt="classic_price_benchmark" src="https://github.com/user-attachments/assets/2b0c64eb-be9c-44fd-b4b7-21d347497d3b" />
+
+<img width="1650" height="930" alt="combo_pairing" src="https://github.com/user-attachments/assets/b41c928a-1261-4089-9a7c-6a15e2c7d537" />
+
+<img width="1904" height="1204" alt="dashboard_answers" src="https://github.com/user-attachments/assets/083e0be6-d169-42d1-b664-c0961bc967b8" />
+
+<img width="1904" height="1204" alt="dashboard_hours" src="https://github.com/user-attachments/assets/6b113a20-b6e3-489a-936e-147337c663e1" />
+
+<img width="1904" height="1204" alt="dashboard_pair" src="https://github.com/user-attachments/assets/d28cf851-83ee-4652-b6a1-d986f594a2d0" />
+
+<img width="1904" height="1204" alt="dashboard_quality" src="https://github.com/user-attachments/assets/b3d2ba20-af53-43f2-8650-89fcb1fb54e9" />
+
+<img width="1650" height="930" alt="digital_presence" src="https://github.com/user-attachments/assets/54e97088-fc43-4175-9159-ccb1d2092afb" />
+
+<img width="1650" height="930" alt="evidence_tiers" src="https://github.com/user-attachments/assets/1d39615d-7f99-4b65-9bd4-1327eaaaa068" />
+
+<img width="1650" height="930" alt="field_completeness" src="https://github.com/user-attachments/assets/62e9e4d3-a0b3-44f9-981f-443dbbf83986" />
+
+<img width="1650" height="930" alt="opening_time" src="https://github.com/user-attachments/assets/0ffad9fd-651e-4ff8-9d0d-88da1ee6ab72" />
+
+<img width="1650" height="930" alt="research_coverage_by_locality" src="https://github.com/user-attachments/assets/52ce4564-4ae5-455c-ba00-574e6452fefe" />
+
+
+
+
+
+
 
 
 
