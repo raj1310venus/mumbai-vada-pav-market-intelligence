@@ -77,6 +77,14 @@ Small samples, delivery-platform prices that run above street prices, ratings fr
 
 Facts (names, addresses, prices, ratings, hours) were collected by hand from publicly viewable listings, guides and press, with source links kept per observation. No personal data is included: business phone numbers are not published here. This is independent research, not affiliated with any vendor or platform. Verify before relying on any record.
 
+
+
+
+https://github.com/user-attachments/assets/d0111174-4825-4220-8c71-80805f64f988
+
+
+
+
 ## Licence
 
 Code: MIT. Data and documentation: CC BY 4.0. See [LICENSE](LICENSE). If you reuse the data, credit this repository and check the original sources.
